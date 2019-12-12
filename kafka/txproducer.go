@@ -1,8 +1,8 @@
 package kafka
 
 import (
-	"TxBooster/cmd/common"
-	"TxBooster/utils"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/utils"
 	"github.com/Shopify/sarama"
 	"os"
 	"os/signal"

@@ -1,8 +1,8 @@
 package server
 
 import (
-	"TxBooster/db"
-	"TxBooster/queue"
+	"blockchain.txbooster/db"
+	"blockchain.txbooster/queue"
 	"encoding/json"
 	"io/ioutil"
 	"net/http"

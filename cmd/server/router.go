@@ -1,17 +1,19 @@
 package server
 
 import (
-	"TxBooster/blockchain"
-	"TxBooster/queue"
-	"TxBooster/utils"
+	"blockchain.txbooster/blockchain"
+	"blockchain.txbooster/queue"
+	"blockchain.txbooster/utils"
 	"fmt"
 	"github.com/gin-gonic/gin"
-	//"github.com/satori/go.uuid"
 	"github.com/google/uuid"
-	//"go.uber.org/zap"
+	ginSwagger "github.com/swaggo/gin-swagger"
+	"github.com/swaggo/gin-swagger/swaggerFiles"
 	"io/ioutil"
 	"net/http"
 	"strconv"
+
+	_ "blockchain.txbooster/cmd/docs"
 )
 
 type RegisterUserForm struct {
@@ -25,7 +27,7 @@ type RegisterUserForm struct {
 }
 
 type TransferCoinForm struct {
-	senderWalletAddress   string `json:"senderwalletaddress" 		binding:"required"`
+	senderWalletAddress   string `json:"senderwalletaddress" 	binding:"required"`
 	receiverWalletAddress string `json:"receiverwalletaddress"	binding:"required"`
 	amount                string `josn"amount"					binding:"required"`
 	fee                   string `josn"fee"						binding:"required"`
@@ -38,10 +40,10 @@ const (
 	GET_BALANCE   = "3"
 )
 
-//var startTime time.Time
-//var isStart bool
-//var fSetup 		blockchain.FabricSetup
-//func registerUser(c *gin.Context) {
+// var startTime time.Time
+// var isStart bool
+// var fSetup 		blockchain.FabricSetup
+// func registerUser(c *gin.Context) {
 //
 //	if isStart {
 //		startTime = time.Now()
@@ -72,7 +74,7 @@ const (
 //	logger.Info("elapsedTime : ", elapsedTime)
 //
 //	c.JSON(http.StatusCreated, gin.H{"status": http.StatusCreated, "message": "OK"})
-//}
+// }
 
 var (
 	logger        *utils.Logger
@@ -165,6 +167,15 @@ func transactionLimit(c *gin.Context) {
 	}
 }
 
+// Welcome godoc
+// @Summary Summary를 적어 줍니다.
+// @Description 자세한 설명은 이곳에 적습니다.
+// @name get-string-by-int
+// @Accept  json
+// @Produce  json
+// @Param name path string true "User name"
+// @Router /welcome/{name} [get]
+// @Success 200
 func registerCompany(c *gin.Context) {
 
 	c.Request.ParseForm()
@@ -187,6 +198,13 @@ func registerCompany(c *gin.Context) {
 	args = append(args, c.PostForm("memberRole"))
 	args = append(args, c.PostForm("walletAddress"))
 	args = append(args, c.PostForm("txTime"))
+
+	memberLevel := c.PostForm(`memberLevel`)
+	if memberLevel == "" {
+		args = append(args, `NoLimit`)
+	} else {
+		args = append(args, memberLevel)
+	}
 
 	response, err := fSetup.SingleInvoke("registerMember", args)
 	if err != nil {
@@ -216,23 +234,30 @@ func registerUser(c *gin.Context) {
 	uuidStr := uuid.String()
 
 	c.Request.ParseForm()
+
 	tx := uuidStr + "," + REGISTER_USER + "," + c.Request.PostForm["txID"][0] + "," + c.Request.PostForm["memberId"][0] + "," + c.Request.PostForm["vsCode"][0] +
 		"," + c.Request.PostForm["countryCode"][0] + "," + c.Request.PostForm["currencyCode"][0] + "," +
 		c.Request.PostForm["memberRole"][0] + "," + c.Request.PostForm["walletAddress"][0] + "," + c.Request.PostForm["txTime"][0]
 
-	logger.Info("tx : ", tx)
+	memberLevel := c.PostForm("memberLevel")
+	if memberLevel == "" {
+		memberLevel = "NoLimit"
+	}
+	tx += `,` + memberLevel
+	//
+	// logger.Info("tx : ", tx)
 
 	isSuccess := true
 	msg := "201"
 
-	//if Active == false {
+	// if Active == false {
 	//	if !MongoDB.Insert(uuidStr, tx) {
 	//		msg = "500"
 	//	}
 	//	c := make([]map[string]string, 1, 1)
 	//	c[0] = make(map[string]string)
 	//	c[0]["UUID"] = uuidStr
-	//} else {
+	// } else {
 
 	messageQueue.SendMessage(tx)
 
@@ -242,15 +267,15 @@ func registerUser(c *gin.Context) {
 	defer eventListener.DeregisterEvent(uuidStr, result)
 
 	msg = <-result
-	//logger.Info("msg: ", msg)
+	logger.Info("msg: ", msg)
 	if msg != "201" {
 		isSuccess = false
 	}
 	//	}
-	//startTime := time.Now()
-	//elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
+	// startTime := time.Now()
+	// elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
 
-	//logger.Info("goroutine id: ", getGID())
+	// logger.Info("goroutine id: ", getGID())
 
 	if isSuccess {
 		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
@@ -277,14 +302,14 @@ func transferCoin(c *gin.Context) {
 	isSuccess := true
 	msg := "200"
 
-	//if Active == false {
+	// if Active == false {
 	//	if !MongoDB.Insert(uuidStr, tx) {
 	//		msg = "500"
 	//	}
 	//	c := make([]map[string]string, 1, 1)
 	//	c[0] = make(map[string]string)
 	//	c[0]["UUID"] = uuidStr
-	//} else {
+	// } else {
 	messageQueue.SendMessage(tx)
 
 	result := make(chan string)
@@ -330,7 +355,7 @@ func getBalance(c *gin.Context) {
 
 	msg := <-result
 	logger.Info("msg: ", msg)
-	//val, _ := strconv.Atoi(msg)
+	// val, _ := strconv.Atoi(msg)
 
 	c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": msg})
 }
@@ -420,6 +445,16 @@ func recoverFrozenMemberAccount(c *gin.Context) {
 	}
 }
 
+// @title NURI Blockchain TxBooster REST API
+// @version 1.0
+// @description 거래소에서 발생하는 트랜젝션을 블록체인상의 분산원장에 기록하기 위하여 거래소와의 연동에 사용되는 API 제공을 목적으로 함.
+
+// @contact.name API Support
+// @contact.email syna@nuritelecom.com
+
+// @host localhost:8080
+// @BasePath /api/v1
+
 func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
 
 	logger = utils.NewLogger()
@@ -432,17 +467,36 @@ func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
 
 	fSetup = f
 
-	router := gin.Default()
+	r := gin.Default()
 
-	router.POST("/transaction/registercompany", registerCompany)
-	router.POST("/transaction/registeruser", registerUser)
-	router.POST("/transaction/transfercoin", transferCoin)
-	router.POST("/transaction/issuecoin", issueCoin)
-	router.POST("/transaction/transactionlimit", transactionLimit)
-	router.GET("/transaction/getbalance", getBalance)
-	router.HEAD("/", test)
-	router.POST("/transaction/freezeaccount", freezeMemberAccount)
-	router.POST("/transaction/recoverfrozenaccount", recoverFrozenMemberAccount)
+	api := r.Group(`/api`)
+	{
+		v1 := api.Group(`/v1`)
+		{
+			tx := v1.Group(`/transaction`)
+			{
+				tx.GET("/getbalance", getBalance)
+				tx.POST("/registercompany", registerCompany)
+				tx.POST("/registeruser", registerUser)
+				tx.POST("/transfercoin", transferCoin)
+				tx.POST("/issuecoin", issueCoin)
+				tx.POST("/transactionlimit", transactionLimit)
+				tx.POST("/freezeaccount", freezeMemberAccount)
+				tx.POST("/recoverfrozenaccount", recoverFrozenMemberAccount)
+			}
+			v1.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+		}
+	}
 
-	return router
+	// r.POST("/transaction/registercompany", registerCompany)
+	// r.POST("/transaction/registeruser", registerUser)
+	// r.POST("/transaction/transfercoin", transferCoin)
+	// r.POST("/transaction/issuecoin", issueCoin)
+	// r.POST("/transaction/transactionlimit", transactionLimit)
+	// r.GET("/transaction/getbalance", getBalance)
+	r.HEAD("/", test)
+	// r.POST("/transaction/freezeaccount", freezeMemberAccount)
+	// r.POST("/transaction/recoverfrozenaccount", recoverFrozenMemberAccount)
+
+	return r
 }

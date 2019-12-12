@@ -1,8 +1,8 @@
 package db
 
 import (
-	"TxBooster/cmd/common"
-	"TxBooster/utils"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/utils"
 	"context"
 	"encoding/json"
 	"fmt"

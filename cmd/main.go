@@ -1,12 +1,12 @@
 package main
 
 import (
-	"TxBooster/blockchain"
-	"TxBooster/cmd/common"
-	"TxBooster/cmd/server"
-	"TxBooster/db"
-	"TxBooster/queue"
-	"TxBooster/utils"
+	"blockchain.txbooster/blockchain"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/cmd/server"
+	"blockchain.txbooster/db"
+	"blockchain.txbooster/queue"
+	"blockchain.txbooster/utils"
 	"bytes"
 	"fmt"
 	"go.uber.org/zap"
@@ -33,7 +33,7 @@ func getGID() uint64 {
 	return n
 }
 
-//func initLogger() {
+// func initLogger() {
 //	config := zap.NewDevelopmentConfig()
 //	config.EncoderConfig.EncodeLevel = zapcore.CapitalColorLevelEncoder
 //	l, err := config.Build()
@@ -43,13 +43,13 @@ func getGID() uint64 {
 //	logger = l
 //	zap.ReplaceGlobals(logger)
 //	defer logger.Sync()
-//}
+// }
 
 func initialize() error {
 
 	logger = utils.NewLogger()
 	logger.InitLogger()
-	//initLogger()
+	// initLogger()
 
 	config = common.NewConfig()
 
@@ -65,13 +65,13 @@ func initialize() error {
 
 	Active = true
 
-	//server.CheckHealth()
+	// server.CheckHealth()
 	//
-	//MongoDB = db.NewMongoDB()
+	// MongoDB = db.NewMongoDB()
 	//
-	//if !MongoDB.Connect() {
+	// if !MongoDB.Connect() {
 	//	return fmt.Errorf("mongodb error")
-	//}
+	// }
 
 	return nil
 }
@@ -116,13 +116,13 @@ func run() {
 	router := server.SetupRouter(&fSetup)
 
 	go func() {
-		if err := router.Run(":" + "8080"); err != nil {
+		if err := router.Run(":8080"); err != nil {
 			logger.Error(err.Error())
 			return
 		}
 	}()
 
-	//for i := 0; i < 5; i++ {
+	// for i := 0; i < 5; i++ {
 	//	go func() {
 	consumer := queue.Consumer{}
 	if err := consumer.Initialize(&fSetup); err != nil {
@@ -130,13 +130,13 @@ func run() {
 	}
 	consumer.RunConsumer()
 	//	}()
-	//}
+	// }
 
 	fmt.Scanln()
 }
 
 func finalize() {
-	//logger.Finalize()
+	// logger.Finalize()
 }
 
 func main() {
