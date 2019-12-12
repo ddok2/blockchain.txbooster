@@ -9,6 +9,7 @@ import (
 	"blockchain.txbooster/utils"
 	"bytes"
 	"fmt"
+	_ "github.com/dimiro1/banner/autoload"
 	"go.uber.org/zap"
 	"os"
 	"runtime"

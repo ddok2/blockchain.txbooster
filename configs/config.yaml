@@ -58,7 +58,7 @@ client:
 
   # Root of the MSP directories with keys and certs.
   cryptoconfig:
-    path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config
+    path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config
 
   # Some SDKs support pluggable KV stores, the properties under "credentialStore"
   # are implementation specific
@@ -153,7 +153,7 @@ channels:
 organizations:
   NuriOrg:
     mspid: NuriOrgMSP
-    cryptoPath: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/users/{userName}@nuriorg.exchange.com/msp
+    cryptoPath: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/users/{userName}@nuriorg.exchange.com/msp
     peers:
       - peer0.nuriorg.exchange.com
       - peer1.nuriorg.exchange.com
@@ -192,7 +192,7 @@ orderers:
 
     tlsCACerts:
       # Certificate location absolute path
-      path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
+      path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
 
   orderer1.exchange.com:
     url: orderer1.exchange.com:17050
@@ -213,7 +213,7 @@ orderers:
 
     tlsCACerts:
       # Certificate location absolute path
-      path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
+      path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
   orderer2.exchange.com:
     url: orderer2.exchange.com:27050
 
@@ -233,7 +233,7 @@ orderers:
 
     tlsCACerts:
       # Certificate location absolute path
-      path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
+      path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
   orderer3.exchange.com:
     url: orderer3.exchange.com:37050
 
@@ -253,7 +253,7 @@ orderers:
 
     tlsCACerts:
       # Certificate location absolute path
-      path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
+      path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
 
 # List of peers to send various requests to, including endorsement, query
 # and event listener registration.
@@ -279,7 +279,7 @@ peers:
 
     tlsCACerts:
       # Certificate location absolute path
-      path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/tlsca/tlsca.nuriorg.exchange.com-cert.pem
+      path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/tlsca/tlsca.nuriorg.exchange.com-cert.pem
 
   peer1.nuriorg.exchange.com:
     # this URL is used to send endorsement and query requests
@@ -301,7 +301,7 @@ peers:
 
     tlsCACerts:
       # Certificate location absolute path
-      path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/tlsca/tlsca.nuriorg.exchange.com-cert.pem
+      path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/tlsca/tlsca.nuriorg.exchange.com-cert.pem
 
 #  peer0.nflexorg.exchange.com:
 #    # this URL is used to send endorsement and query requests
@@ -366,7 +366,7 @@ certificateAuthorities:
     caName: ca.nuriorg.exchange.com
     tlsCACerts:
       # Certificate location absolute path
-      path: /Users/sung/Development/nuritelecom.com/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/ca/ca.nuriorg.exchange.com-cert.pem
+      path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/ca/ca.nuriorg.exchange.com-cert.pem
 
 entityMatchers:
   peer:
