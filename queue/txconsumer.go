@@ -1,11 +1,11 @@
 package queue
 
 import (
-	"TxBooster/blockchain"
-	"TxBooster/cmd/common"
-	"TxBooster/db"
-	"TxBooster/model"
-	"TxBooster/utils"
+	"blockchain.txbooster/blockchain"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/db"
+	"blockchain.txbooster/model"
+	"blockchain.txbooster/utils"
 	"bytes"
 	"os"
 	"os/signal"
@@ -160,8 +160,8 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 
 		for i, val := range results {
 			_ = i
-			logger.Info("i: ", i, ", val[\"UUID\"] : ", val["UUID"], ", val[\"code\"] : ", val["code"])
-			eventListener.Emit(val["UUID"], val["code"])
+			logger.Info("i: ", i, ", val[\"UUID\"] : ", val["uuid"], ", val[\"code\"] : ", val["code"])
+			eventListener.Emit(val["uuid"], val["code"])
 			//mongoDB.Delete(val["UUID"])
 
 		}

@@ -1,7 +1,7 @@
 package blockchain
 
 import (
-	"TxBooster/utils"
+	"blockchain.txbooster/utils"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/event"
 	mspclient "github.com/hyperledger/fabric-sdk-go/pkg/client/msp"

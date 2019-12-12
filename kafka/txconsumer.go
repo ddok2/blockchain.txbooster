@@ -1,10 +1,10 @@
 package kafka
 
 import (
-	"TxBooster/blockchain"
-	"TxBooster/cmd/common"
-	"TxBooster/model"
-	"TxBooster/utils"
+	"blockchain.txbooster/blockchain"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/model"
+	"blockchain.txbooster/utils"
 	"bytes"
 	"context"
 	"fmt"
@@ -222,7 +222,7 @@ func (c *Consumer) sendTransaction() {
 		for i, val := range results {
 			_ = i
 			//logger.Info("i: ", i, ", val[\"UUID\"] : ", val["UUID"], ", val[\"code\"] : ", val["code"])
-			eventListener.Emit(val["UUID"], val["code"])
+			eventListener.Emit(val["uuid"], val["code"])
 		}
 		elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
 		logger.Info("elapsedTime : ", elapsedTime)

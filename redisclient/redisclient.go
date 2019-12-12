@@ -1,8 +1,8 @@
 package redisclient
 
 import (
-	"TxBooster/cmd/common"
-	"TxBooster/utils"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/utils"
 	"fmt"
 	"github.com/gomodule/redigo/redis"
 	"os"
