@@ -1,0 +1,585 @@
+basePath: /api/v1
+definitions:
+  server.Response:
+    properties:
+      message:
+        example: ERROR
+        type: string
+      status:
+        example: 400
+        type: integer
+    type: object
+host: txbooster:8080
+info:
+  contact:
+    email: syna@nuritelecom.com
+    name: API Support
+  description: 거래소에서 발생하는 트랜젝션을 블록체인상의 분산원장에 기록하기 위하여 거래소와의 연동에 사용되는 API 제공을 목적으로
+    함.
+  license: {}
+  title: NURI Blockchain TxBooster REST API
+  version: "1.0"
+paths:
+  /transaction/freezeaccount:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Freeze Member Account
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: Target Wallet address
+        in: body
+        name: walletAddress
+        required: true
+        schema:
+          type: string
+      - description: Target Wallet balance
+        in: body
+        name: balance
+        required: true
+        schema:
+          type: string
+      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: query
+        name: txTime
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 1 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "436":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "451":
+          description: Already frozen member
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "462":
+          description: Incorrect balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Freeze Member Account
+      tags:
+      - transaction
+  /transaction/getbalance:
+    get:
+      description: Get E-token balance which is stored in blockchain
+      parameters:
+      - description: target wallet address
+        in: query
+        name: walletAddress
+        required: true
+        type: string
+      - description: target wallet balance
+        in: query
+        name: balance
+        required: true
+        type: string
+      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: query
+        name: txTime
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 2 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "422":
+          description: Invalid argument
+          schema:
+            $ref: '#/definitions/server.Response'
+        "436":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "462":
+          description: Incorrect balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Get Balance
+      tags:
+      - transaction
+  /transaction/issuecoin:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Issue Coin
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: Target Wallet address
+        in: body
+        name: walletAddress
+        required: true
+        schema:
+          type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: query
+        name: txTime
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 2 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "436":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "462":
+          description: Incorrect balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Issue Coin
+      tags:
+      - transaction
+  /transaction/recoverfrozenaccount:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Recover Frozen Member
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: Target Wallet address
+        in: body
+        name: walletAddress
+        required: true
+        schema:
+          type: string
+      - description: Target Wallet balance
+        in: body
+        name: balance
+        required: true
+        schema:
+          type: string
+      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: query
+        name: txTime
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 1 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "436":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "451":
+          description: Already frozen member
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "462":
+          description: Incorrect balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Recover Frozen Member
+      tags:
+      - transaction
+  /transaction/registercompany:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Registration of Exchange Company member
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: DeX Member ID
+        in: body
+        name: memberId
+        required: true
+        schema:
+          type: string
+      - description: Country Code
+        in: body
+        name: countryCode
+        required: true
+        schema:
+          type: string
+      - description: Member Role
+        in: body
+        name: memberRole
+        required: true
+        schema:
+          type: string
+      - description: Wallet Address
+        in: body
+        name: walletAddress
+        required: true
+        schema:
+          type: string
+      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: body
+        name: txTime
+        required: true
+        schema:
+          type: string
+      - description: Member Level
+        in: body
+        name: memberLevel
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 7 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "420":
+          description: Already registered
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "422":
+          description: Invalid argument
+          schema:
+            $ref: '#/definitions/server.Response'
+        "436":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Register Company
+      tags:
+      - transaction
+  /transaction/registeruser:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Registration of Exchange User member
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: DeX Member ID
+        in: body
+        name: memberId
+        required: true
+        schema:
+          type: string
+      - description: Country Code
+        in: body
+        name: countryCode
+        required: true
+        schema:
+          type: string
+      - description: Member Role
+        in: body
+        name: memberRole
+        required: true
+        schema:
+          type: string
+      - description: Wallet Address
+        in: body
+        name: walletAddress
+        required: true
+        schema:
+          type: string
+      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: body
+        name: txTime
+        required: true
+        schema:
+          type: string
+      - description: Member Level
+        in: body
+        name: memberLevel
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 7 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "420":
+          description: Already registered
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "422":
+          description: Invalid argument
+          schema:
+            $ref: '#/definitions/server.Response'
+        "436":
+          description: Account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Register User
+      tags:
+      - transaction
+  /transaction/transfercoin:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Transfer coin from sender account to receiver account
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: Sender Wallet Address
+        in: body
+        name: senderWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Sender Wallet Current Balance
+        in: body
+        name: senderBalance
+        required: true
+        schema:
+          type: string
+      - description: Receiver Wallet Address
+        in: body
+        name: receiverWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Receiver Wallet Current Balance
+        in: body
+        name: receiverBalance
+        required: true
+        schema:
+          type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: Fee
+        in: body
+        name: fee
+        required: true
+        schema:
+          type: string
+      - description: '1 : C2C, 2: B2C, 3: B2B, 4: E-Charge'
+        in: body
+        name: txFlag
+        required: true
+        schema:
+          type: integer
+      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: body
+        name: txTime
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 4 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "422":
+          description: Invalid argument
+          schema:
+            $ref: '#/definitions/server.Response'
+        "430":
+          description: Sender account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "431":
+          description: Sender account frozen
+          schema:
+            $ref: '#/definitions/server.Response'
+        "432":
+          description: Sender account insufficient balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "433":
+          description: Receiver account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "434":
+          description: Receiver account frozen
+          schema:
+            $ref: '#/definitions/server.Response'
+        "440":
+          description: One time transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "441":
+          description: One day transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "442":
+          description: Custom one time transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "443":
+          description: Custom one day transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "444":
+          description: Receiver wallet limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "460":
+          description: Incorrect sender balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "461":
+          description: Incorrect receiver balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Transfer Coin
+      tags:
+      - transaction
+swagger: "2.0"
