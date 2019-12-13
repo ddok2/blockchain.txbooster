@@ -40,42 +40,6 @@ const (
 	GET_BALANCE   = "3"
 )
 
-// var startTime time.Time
-// var isStart bool
-// var fSetup 		blockchain.FabricSetup
-// func registerUser(c *gin.Context) {
-//
-//	if isStart {
-//		startTime = time.Now()
-//		isStart = false
-//	}
-//
-//	var args []string
-//
-//	args = append(args, c.PostForm("memberId"))
-//	args = append(args, c.PostForm("vsCode"))
-//	args = append(args, c.PostForm("countryCode"))
-//	args = append(args, c.PostForm("currencyCode"))
-//	args = append(args, c.PostForm("memberRole"))
-//	args = append(args, c.PostForm("walletAddress"))
-//	args = append(args, c.PostForm("createdDate"))
-//
-//	//logger.Info("registerMember : ", args)
-//
-//
-//	response, err := fSetup.Invoke("registerMember", args)
-//	if err != nil {
-//		fmt.Printf("Unable to invoke on the chaincode: %v\n", err)
-//	} else {
-//		//fmt.Printf("Response from the invoke: %s\n", response)
-//	}
-//
-//	elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
-//	logger.Info("elapsedTime : ", elapsedTime)
-//
-//	c.JSON(http.StatusCreated, gin.H{"status": http.StatusCreated, "message": "OK"})
-// }
-
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
@@ -83,6 +47,28 @@ var (
 	fSetup        *blockchain.FabricSetup
 )
 
+type Response struct {
+	Status  int    `json:"status" example:"400"`
+	Message string `json:"message" example:"ERROR"`
+}
+
+// @Summary Issue Coin
+// @Description Issue Coin
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce  json
+// @Param txID body string true "Transaction ID"
+// @Param walletAddress body string true "Target Wallet address"
+// @Param amount body string true "Amount"
+// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 2 arguments"
+// @Failure 421 {object} Response "Retrieve error"
+// @Failure 436 {object} Response "Account not found"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 462 {object} Response "Incorrect balance"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/issuecoin [post]
 func issueCoin(c *gin.Context) {
 
 	c.Request.ParseForm()
@@ -167,15 +153,27 @@ func transactionLimit(c *gin.Context) {
 	}
 }
 
-// Welcome godoc
-// @Summary Summary를 적어 줍니다.
-// @Description 자세한 설명은 이곳에 적습니다.
-// @name get-string-by-int
-// @Accept  json
-// @Produce  json
-// @Param name path string true "User name"
-// @Router /welcome/{name} [get]
-// @Success 200
+// @Summary Register Company
+// @Description Registration of Exchange Company member
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce json
+// @Param txID body string true "Transaction ID"
+// @Param memberId body string true "DeX Member ID"
+// @Param countryCode body string true "Country Code"
+// @Param memberRole body string true "Member Role"
+// @Param walletAddress body string true "Wallet Address"
+// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Param memberLevel body string false "Member Level"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 7 arguments"
+// @Failure 420 {object} Response "Already registered"
+// @Failure 421 {object} Response "Retrieve member error"
+// @Failure 422 {object} Response "Invalid argument"
+// @Failure 436 {object} Response "Account not found"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/registercompany [post]
 func registerCompany(c *gin.Context) {
 
 	c.Request.ParseForm()
@@ -228,6 +226,27 @@ func registerCompany(c *gin.Context) {
 	}
 }
 
+// @Summary Register User
+// @Description Registration of Exchange User member
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce json
+// @Param txID body string true "Transaction ID"
+// @Param memberId body string true "DeX Member ID"
+// @Param countryCode body string true "Country Code"
+// @Param memberRole body string true "Member Role"
+// @Param walletAddress body string true "Wallet Address"
+// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Param memberLevel body string false "Member Level"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 7 arguments"
+// @Failure 420 {object} Response "Already registered"
+// @Failure 421 {object} Response "Retrieve member error"
+// @Failure 422 {object} Response "Invalid argument"
+// @Failure 436 {object} Response "Account not found"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/registeruser [post]
 func registerUser(c *gin.Context) {
 
 	uuid := uuid.Must(uuid.NewUUID())
@@ -285,6 +304,39 @@ func registerUser(c *gin.Context) {
 	}
 }
 
+// @Summary Transfer Coin
+// @Description Transfer coin from sender account to receiver account
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce json
+// @Param txID body string true "Transaction ID"
+// @Param senderWalletAddress body string true "Sender Wallet Address"
+// @Param senderBalance body string true "Sender Wallet Current Balance"
+// @Param receiverWalletAddress body string true "Receiver Wallet Address"
+// @Param receiverBalance body string true "Receiver Wallet Current Balance"
+// @Param amount body string true "Amount"
+// @Param fee body string true "Fee"
+// @Param txFlag body integer true "1 : C2C, 2: B2C, 3: B2B, 4: E-Charge"
+// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 4 arguments"
+// @Failure 421 {object} Response "Retrieve member error"
+// @Failure 422 {object} Response "Invalid argument"
+// @Failure 430 {object} Response "Sender account not found"
+// @Failure 431 {object} Response "Sender account frozen"
+// @Failure 432 {object} Response "Sender account insufficient balance"
+// @Failure 433 {object} Response "Receiver account not found"
+// @Failure 434 {object} Response "Receiver account frozen"
+// @Failure 440 {object} Response "One time transfer limit error"
+// @Failure 441 {object} Response "One day transfer limit error"
+// @Failure 442 {object} Response "Custom one time transfer limit error"
+// @Failure 443 {object} Response "Custom one day transfer limit error"
+// @Failure 444 {object} Response "Receiver wallet limit error"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 460 {object} Response "Incorrect sender balance"
+// @Failure 461 {object} Response "Incorrect receiver balance"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/transfercoin [post]
 func transferCoin(c *gin.Context) {
 
 	uuid := uuid.Must(uuid.NewUUID())
@@ -333,6 +385,22 @@ func transferCoin(c *gin.Context) {
 
 }
 
+// @Summary Get Balance
+// @Description Get E-token balance which is stored in blockchain
+// @Tags transaction
+// @Produce  json
+// @Param walletAddress query string true "target wallet address"
+// @Param balance query string true "target wallet balance"
+// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 2 arguments"
+// @Failure 421 {object} Response "Retrieve error"
+// @Failure 422 {object} Response "Invalid argument"
+// @Failure 436 {object} Response "Account not found"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 462 {object} Response "Incorrect balance"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/getbalance [get]
 func getBalance(c *gin.Context) {
 
 	uuid := uuid.Must(uuid.NewUUID())
@@ -365,6 +433,24 @@ func test(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "test"})
 }
 
+// @Summary Freeze Member Account
+// @Description Freeze Member Account
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce  json
+// @Param txID body string true "Transaction ID"
+// @Param walletAddress body string true "Target Wallet address"
+// @Param balance body string true "Target Wallet balance"
+// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 1 arguments"
+// @Failure 421 {object} Response "Retrieve member error"
+// @Failure 436 {object} Response "Account not found"
+// @Failure 451 {object} Response "Already frozen member"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 462 {object} Response "Incorrect balance"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/freezeaccount [post]
 func freezeMemberAccount(c *gin.Context) {
 
 	c.Request.ParseForm()
@@ -405,6 +491,24 @@ func freezeMemberAccount(c *gin.Context) {
 	}
 }
 
+// @Summary Recover Frozen Member
+// @Description Recover Frozen Member
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce  json
+// @Param txID body string true "Transaction ID"
+// @Param walletAddress body string true "Target Wallet address"
+// @Param balance body string true "Target Wallet balance"
+// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 1 arguments"
+// @Failure 421 {object} Response "Retrieve member error"
+// @Failure 436 {object} Response "Account not found"
+// @Failure 451 {object} Response "Already frozen member"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 462 {object} Response "Incorrect balance"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/recoverfrozenaccount [post]
 func recoverFrozenMemberAccount(c *gin.Context) {
 
 	c.Request.ParseForm()
@@ -444,16 +548,6 @@ func recoverFrozenMemberAccount(c *gin.Context) {
 		c.JSON(code, gin.H{"status": response, "message": "ERROR"})
 	}
 }
-
-// @title NURI Blockchain TxBooster REST API
-// @version 1.0
-// @description 거래소에서 발생하는 트랜젝션을 블록체인상의 분산원장에 기록하기 위하여 거래소와의 연동에 사용되는 API 제공을 목적으로 함.
-
-// @contact.name API Support
-// @contact.email syna@nuritelecom.com
-
-// @host localhost:8080
-// @BasePath /api/v1
 
 func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
 

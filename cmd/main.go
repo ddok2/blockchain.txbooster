@@ -140,6 +140,15 @@ func finalize() {
 	// logger.Finalize()
 }
 
+// @title NURI Blockchain TxBooster REST API
+// @version 1.0
+// @description 거래소에서 발생하는 트랜젝션을 블록체인상의 분산원장에 기록하기 위하여 거래소와의 연동에 사용되는 API 제공을 목적으로 함.
+
+// @contact.name API Support
+// @contact.email syna@nuritelecom.com
+
+// @host txbooster:8080
+// @BasePath /api/v1
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 
