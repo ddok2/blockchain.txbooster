@@ -18,7 +18,7 @@ TxBooster supports go module for dependency management.
 To build the executable, please simply execute `go build`.
 
 ```
-$ go build cmd/main.go
+$ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build cmd/main.go
 ```
 
 
