@@ -423,9 +423,14 @@ func getBalance(c *gin.Context) {
 
 	msg := <-result
 	logger.Info("msg: ", msg)
-	// val, _ := strconv.Atoi(msg)
 
-	c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": msg})
+	if msg == q["balance"][0] {
+		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": msg})
+	} else {
+		code, _ := strconv.Atoi(msg)
+		c.JSON(code, gin.H{"status": code, "message": "ERROR"})
+	}
+
 }
 
 func test(c *gin.Context) {
