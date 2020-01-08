@@ -60,6 +60,7 @@ type Response struct {
 // @Param txID body string true "Transaction ID"
 // @Param walletAddress body string true "Target Wallet address"
 // @Param amount body string true "Amount"
+// @Param balance body string true "Balance"
 // @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
 // @Success 200 {object} Response "OK"
 // @Failure 400 {object} Response "Incorrect arguments. Expecting 2 arguments"
@@ -170,7 +171,6 @@ func transactionLimit(c *gin.Context) {
 // @Failure 420 {object} Response "Already registered"
 // @Failure 421 {object} Response "Retrieve member error"
 // @Failure 422 {object} Response "Invalid argument"
-// @Failure 436 {object} Response "Account not found"
 // @Failure 452 {object} Response "Duplicate transaction ID"
 // @Failure 500 {object} Response "Internal server error"
 // @Router /transaction/registercompany [post]
@@ -243,7 +243,6 @@ func registerCompany(c *gin.Context) {
 // @Failure 420 {object} Response "Already registered"
 // @Failure 421 {object} Response "Retrieve member error"
 // @Failure 422 {object} Response "Invalid argument"
-// @Failure 436 {object} Response "Account not found"
 // @Failure 452 {object} Response "Duplicate transaction ID"
 // @Failure 500 {object} Response "Internal server error"
 // @Router /transaction/registeruser [post]
