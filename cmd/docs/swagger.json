@@ -241,6 +241,15 @@
                         }
                     },
                     {
+                        "description": "Balance",
+                        "name": "balance",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "type": "string",
                         "description": "transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
                         "name": "txTime",
@@ -503,12 +512,6 @@
                             "$ref": "#/definitions/server.Response"
                         }
                     },
-                    "436": {
-                        "description": "Account not found",
-                        "schema": {
-                            "$ref": "#/definitions/server.Response"
-                        }
-                    },
                     "452": {
                         "description": "Duplicate transaction ID",
                         "schema": {
@@ -628,12 +631,6 @@
                     },
                     "422": {
                         "description": "Invalid argument",
-                        "schema": {
-                            "$ref": "#/definitions/server.Response"
-                        }
-                    },
-                    "436": {
-                        "description": "Account not found",
                         "schema": {
                             "$ref": "#/definitions/server.Response"
                         }

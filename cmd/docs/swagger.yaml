@@ -168,6 +168,12 @@ paths:
         required: true
         schema:
           type: string
+      - description: Balance
+        in: body
+        name: balance
+        required: true
+        schema:
+          type: string
       - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
         in: query
         name: txTime
@@ -344,10 +350,6 @@ paths:
           description: Invalid argument
           schema:
             $ref: '#/definitions/server.Response'
-        "436":
-          description: Account not found
-          schema:
-            $ref: '#/definitions/server.Response'
         "452":
           description: Duplicate transaction ID
           schema:
@@ -427,10 +429,6 @@ paths:
             $ref: '#/definitions/server.Response'
         "422":
           description: Invalid argument
-          schema:
-            $ref: '#/definitions/server.Response'
-        "436":
-          description: Account not found
           schema:
             $ref: '#/definitions/server.Response'
         "452":
