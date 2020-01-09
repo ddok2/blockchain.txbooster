@@ -161,7 +161,9 @@ func transactionLimit(c *gin.Context) {
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param memberId body string true "DeX Member ID"
+// @Param vsCode body string true "VS Code"
 // @Param countryCode body string true "Country Code"
+// @Param currencyCode body string true "Currency Code"
 // @Param memberRole body string true "Member Role"
 // @Param walletAddress body string true "Wallet Address"
 // @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
@@ -233,7 +235,9 @@ func registerCompany(c *gin.Context) {
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param memberId body string true "DeX Member ID"
+// @Param vsCode body string true "VS Code"
 // @Param countryCode body string true "Country Code"
+// @Param currencyCode body string true "Currency Code"
 // @Param memberRole body string true "Member Role"
 // @Param walletAddress body string true "Wallet Address"
 // @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
