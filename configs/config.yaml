@@ -406,17 +406,17 @@ entityMatchers:
       mappedHost: orderer0.exchange.com
 
     - pattern: (\w*)orderer1.exchange.com(\w*)
-      urlSubstitutionExp: orderer1.exchange.com:17050
+      urlSubstitutionExp: orderer1.exchange.com:7050
       sslTargetOverrideUrlSubstitutionExp: orderer1.exchange.com
       mappedHost: orderer1.exchange.com
 
     - pattern: (\w*)orderer2.exchange.com(\w*)
-      urlSubstitutionExp: orderer2.exchange.com:27050
+      urlSubstitutionExp: orderer2.exchange.com:7050
       sslTargetOverrideUrlSubstitutionExp: orderer2.exchange.com
       mappedHost: orderer2.exchange.com
 
     - pattern: (\w*)orderer3.exchange.com(\w*)
-      urlSubstitutionExp: orderer3.exchange.com:37050
+      urlSubstitutionExp: orderer3.exchange.com:7050
       sslTargetOverrideUrlSubstitutionExp: orderer3.exchange.com
       mappedHost: orderer3.exchange.com
 
