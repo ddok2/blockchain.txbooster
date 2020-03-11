@@ -1,19 +1,21 @@
 package server
 
 import (
-	"blockchain.txbooster/blockchain"
-	"blockchain.txbooster/queue"
-	"blockchain.txbooster/utils"
 	"fmt"
+	"io/ioutil"
+	"net/http"
+	"strconv"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	ginSwagger "github.com/swaggo/gin-swagger"
 	"github.com/swaggo/gin-swagger/swaggerFiles"
-	"io/ioutil"
-	"net/http"
-	"strconv"
 
+	"blockchain.txbooster/blockchain"
 	_ "blockchain.txbooster/cmd/docs"
+	"blockchain.txbooster/queue"
+	"blockchain.txbooster/utils"
 )
 
 type RegisterUserForm struct {
@@ -388,6 +390,67 @@ func transferCoin(c *gin.Context) {
 
 }
 
+// @Summary Rollback
+// @Description Rollback
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce json
+// @Param txID body string true "Transaction ID"
+// @Param senderWalletAddress body string true "Sender Wallet Address"
+// @Param senderBalance body string true "Sender Wallet Current Balance"
+// @Param receiverWalletAddress body string true "Receiver Wallet Address"
+// @Param receiverBalance body string true "Receiver Wallet Current Balance"
+// @Param amount body string true "Amount"
+// @Param fee body string true "Fee"
+// @Param feeToGo body string true "Fee To Go(Admin Account/Wallet Address)"
+// @Param txFlag body integer true "1 : C2C, 2: B2C, 3: B2B, 4: E-Charge, 5: RollBack"
+// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 10 arguments"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/registercompany [post]
+func rollback(c *gin.Context) {
+
+	// c.Request.ParseForm()
+	//
+	// tx := c.Request.PostForm["txID"][0] + "," + c.Request.PostForm["memberId"][0] + "," + c.Request.PostForm["vsCode"][0] +
+	// 	"," + c.Request.PostForm["countryCode"][0] + "," + c.Request.PostForm["currencyCode"][0] + "," +
+	// 	c.Request.PostForm["memberRole"][0] + "," + c.Request.PostForm["walletAddress"][0] + "," + c.Request.PostForm["txTime"][0]
+	//
+	// logger.Info("tx : ", tx)
+
+	var args []string
+
+	args = append(args, c.PostForm("txID"))
+	args = append(args, c.PostForm("senderWalletAddress"))
+	args = append(args, c.PostForm("senderBalance"))
+	args = append(args, c.PostForm("receiverWalletAddress"))
+	args = append(args, c.PostForm("receiverBalance"))
+	args = append(args, c.PostForm("amount"))
+	args = append(args, c.PostForm("fee"))
+	args = append(args, c.PostForm("txFlag"))
+	args = append(args, c.PostForm("txTime"))
+	args = append(args, c.DefaultPostForm(`feeToGo`, "elmo"))
+
+	argsString := strings.Join(args, ",")
+
+	logger.Info("rollback tx: ", argsString)
+
+	if len(args) == 10 {
+		_, err := fSetup.SingleInvoke("rollback", args)
+		if err != nil {
+			logger.Error(err.Error())
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		} else {
+			logger.Info("rollback :" + argsString + " 200 OK")
+			c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
+		}
+	} else {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Incorrect arguments. Expecting 10 arguments"})
+	}
+
+}
+
 // @Summary Get Balance
 // @Description Get E-token balance which is stored in blockchain
 // @Tags transaction
@@ -581,6 +644,7 @@ func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
 				tx.POST("/registercompany", registerCompany)
 				tx.POST("/registeruser", registerUser)
 				tx.POST("/transfercoin", transferCoin)
+				tx.POST("/rollback", rollback)
 				tx.POST("/issuecoin", issueCoin)
 				tx.POST("/transactionlimit", transactionLimit)
 				tx.POST("/freezeaccount", freezeMemberAccount)
@@ -590,15 +654,7 @@ func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
 		}
 	}
 
-	// r.POST("/transaction/registercompany", registerCompany)
-	// r.POST("/transaction/registeruser", registerUser)
-	// r.POST("/transaction/transfercoin", transferCoin)
-	// r.POST("/transaction/issuecoin", issueCoin)
-	// r.POST("/transaction/transactionlimit", transactionLimit)
-	// r.GET("/transaction/getbalance", getBalance)
 	r.HEAD("/", test)
-	// r.POST("/transaction/freezeaccount", freezeMemberAccount)
-	// r.POST("/transaction/recoverfrozenaccount", recoverFrozenMemberAccount)
 
 	return r
 }

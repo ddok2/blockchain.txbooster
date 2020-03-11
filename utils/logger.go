@@ -67,27 +67,27 @@ func (l *Logger) Infof(template string, v ...interface{}) {
 }
 
 func (l *Logger) Warn(v ...interface{}) {
-	Info.Println(v)
+	Warning.Println(v)
 }
 
 func (l *Logger) Warnf(template string, v ...interface{}) {
-	Info.Printf(template, v)
+	Warning.Printf(template, v)
 }
 
 func (l *Logger) Trace(v ...interface{}) {
-	Info.Println(v)
+	Trace.Println(v)
 }
 
 func (l *Logger) Tracef(template string, v ...interface{}) {
-	Info.Printf(template, v)
+	Trace.Printf(template, v)
 }
 
 func (l *Logger) Error(v ...interface{}) {
-	Info.Println(v)
+	Error.Println(v)
 }
 
 func (l *Logger) Errorf(template string, v ...interface{}) {
-	Info.Printf(template, v...)
+	Error.Printf(template, v...)
 }
 
 func (l *Logger) Finalize() {

@@ -131,6 +131,9 @@ func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error
 	_ = json.Unmarshal(response.Payload, &c)
 	results, ok := c["results"]
 	if !ok {
+		if response.ChaincodeStatus == 200 {
+			return "OK", nil
+		}
 		return "", fmt.Errorf("result error")
 	}
 
