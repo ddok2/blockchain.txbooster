@@ -16,6 +16,7 @@ require (
 	github.com/klauspost/cpuid v1.2.1 // indirect
 	github.com/mailru/easyjson v0.7.0 // indirect
 	github.com/pkg/errors v0.8.1
+	github.com/shopspring/decimal v0.0.0-20200227202807-02e2044944cc
 	github.com/swaggo/gin-swagger v1.2.0
 	github.com/swaggo/swag v1.6.3
 	github.com/tidwall/pretty v1.0.0 // indirect
