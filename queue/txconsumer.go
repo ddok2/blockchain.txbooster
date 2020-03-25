@@ -95,8 +95,8 @@ func (c *Consumer) RunConsumer() {
 				time.Sleep(1 * time.Millisecond)
 			} else {
 				c.msgCount++
-				logger.Info("Received messages", msg)
-				logger.Info("ConsumeClaim goroutine id: ", getGID())
+				// logger.Info("Received messages", msg)
+				// logger.Info("ConsumeClaim goroutine id: ", getGID())
 				c.aggregateTransaction(&batchMessageCount, msg, txBuffer)
 
 			}
@@ -136,7 +136,7 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 
 	logger.Info("sendTransaction")
 	logger.Info("batchMessageCount : ", *batchMessageCount)
-	//logger.Info("txBuffer : ", txBuffer.txArray)
+	logger.Info("txBuffer : ", txBuffer.txArray)
 
 	txBuffer.SetFirst(strconv.Itoa(*batchMessageCount))
 
@@ -153,6 +153,7 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 
 	go func() {
 		results, err := c.fSetup.Invoke("batchProcess", tempTxArray)
+		// results, err := c.fSetup.Invoke("batch", tempTxArray)
 		if err != nil {
 			logger.Error("Invoke Error: ", err.Error())
 			return
@@ -160,13 +161,13 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 
 		for i, val := range results {
 			_ = i
-			logger.Info("i: ", i, ", val[\"UUID\"] : ", val["uuid"], ", val[\"code\"] : ", val["code"])
+			// logger.Info("i: ", i, ", val[\"UUID\"] : ", val["uuid"], ", val[\"code\"] : ", val["code"])
 			eventListener.Emit(val["uuid"], val["code"])
 			//mongoDB.Delete(val["UUID"])
 
 		}
-		elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
-		logger.Info("elapsedTime : ", elapsedTime)
+		// elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
+		// logger.Info("elapsedTime : ", elapsedTime)
 	}()
 }
 

@@ -126,7 +126,7 @@ channels:
         # produce events but the app typically only needs to connect to one to listen to events.
         # Default: true
         eventSource: true
-      peer1.nuriorg.exchange.com:
+#      peer1.nuriorg.exchange.com:
 
     policies:
       #[Optional] options for retrieving channel configuration blocks
@@ -156,7 +156,7 @@ organizations:
     cryptoPath: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/peerOrganizations/nuriorg.exchange.com/users/{userName}@nuriorg.exchange.com/msp
     peers:
       - peer0.nuriorg.exchange.com
-      - peer1.nuriorg.exchange.com
+#      - peer1.nuriorg.exchange.com
 #      - peer1.org1.hf.chainhero.io
 
     # [Optional]. Certificate Authorities issue certificates for identification purposes in a Fabric based
@@ -195,7 +195,7 @@ orderers:
       path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
 
   orderer1.exchange.com:
-    url: orderer1.exchange.com:17050
+    url: orderer1.exchange.com:8050
 
     # these are standard properties defined by the gRPC library
     # they will be passed in as-is to gRPC client constructor
@@ -215,7 +215,7 @@ orderers:
       # Certificate location absolute path
       path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
   orderer2.exchange.com:
-    url: orderer2.exchange.com:27050
+    url: orderer2.exchange.com:9050
 
     # these are standard properties defined by the gRPC library
     # they will be passed in as-is to gRPC client constructor
@@ -235,7 +235,7 @@ orderers:
       # Certificate location absolute path
       path: /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
   orderer3.exchange.com:
-    url: orderer3.exchange.com:37050
+    url: orderer3.exchange.com:10050
 
     # these are standard properties defined by the gRPC library
     # they will be passed in as-is to gRPC client constructor
@@ -323,7 +323,7 @@ peers:
 #
 #    tlsCACerts:
 #      # Certificate location absolute path
-#      path: /Users/kurzweil/hf2/exchange-bc-production-qa/crypto-config/peerOrganizations/nflexorg.exchange.com/tlsca/tlsca.nflexorg.exchange.com-cert.pem
+#      path: /Users/kurzweil/hf2/exchange-bc-production_test-qa/crypto-config/peerOrganizations/nflexorg.exchange.com/tlsca/tlsca.nflexorg.exchange.com-cert.pem
 #
 #  peer1.nflexorg.exchange.com:
 #    # this URL is used to send endorsement and query requests
@@ -345,7 +345,7 @@ peers:
 #
 #    tlsCACerts:
 #      # Certificate location absolute path
-#      path: /Users/kurzweil/hf2/exchange-bc-production-qa/crypto-config/peerOrganizations/nflexorg.exchange.com/tlsca/tlsca.nflexorg.exchange.com-cert.pem
+#      path: /Users/kurzweil/hf2/exchange-bc-production_test-qa/crypto-config/peerOrganizations/nflexorg.exchange.com/tlsca/tlsca.nflexorg.exchange.com-cert.pem
 
 #
 # Fabric-CA is a special kind of Certificate Authority provided by Hyperledger Fabric which allows
@@ -406,17 +406,17 @@ entityMatchers:
       mappedHost: orderer0.exchange.com
 
     - pattern: (\w*)orderer1.exchange.com(\w*)
-      urlSubstitutionExp: orderer1.exchange.com:7050
+      urlSubstitutionExp: orderer1.exchange.com:8050
       sslTargetOverrideUrlSubstitutionExp: orderer1.exchange.com
       mappedHost: orderer1.exchange.com
 
     - pattern: (\w*)orderer2.exchange.com(\w*)
-      urlSubstitutionExp: orderer2.exchange.com:7050
+      urlSubstitutionExp: orderer2.exchange.com:9050
       sslTargetOverrideUrlSubstitutionExp: orderer2.exchange.com
       mappedHost: orderer2.exchange.com
 
     - pattern: (\w*)orderer3.exchange.com(\w*)
-      urlSubstitutionExp: orderer3.exchange.com:7050
+      urlSubstitutionExp: orderer3.exchange.com:10050
       sslTargetOverrideUrlSubstitutionExp: orderer3.exchange.com
       mappedHost: orderer3.exchange.com
 
