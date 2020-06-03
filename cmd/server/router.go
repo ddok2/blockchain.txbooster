@@ -2,10 +2,12 @@ package server
 
 import (
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"blockchain.txbooster/blockchain"
 	_ "blockchain.txbooster/cmd/docs"
@@ -39,15 +41,33 @@ type Response struct {
 func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
 	logger = utils.NewLogger()
 
-	gin.SetMode(gin.ReleaseMode)
-	gin.DefaultWriter = ioutil.Discard
-
 	eventListener = utils.NewEventListener("result")
 	messageQueue = queue.NewMessageQueue()
 
 	fSetup = f
 
-	r := gin.Default()
+	gin.SetMode(gin.ReleaseMode)
+
+	logFileName := "./log/access-" + time.Now().Format("2006-01-02-150405") + ".log"
+	pip, _ := os.Create(logFileName)
+	gin.DefaultWriter = io.MultiWriter(pip) // gin.DefaultWriter = ioutil.Discard
+
+	r := gin.New()
+	r.Use(gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
+		return fmt.Sprintf("%s - [%s] \"%s %s %s %d %s \"%s\" %s\"\n",
+			param.ClientIP,
+			param.TimeStamp.Format(time.RFC822Z),
+			param.Method,
+			param.Path,
+			param.Request.Proto,
+			param.StatusCode,
+			param.Latency,
+			param.Request.UserAgent(),
+			param.ErrorMessage,
+		)
+	}))
+	r.Use(gin.Recovery())
+
 	api := r.Group(`/api`)
 	{
 		v1 := api.Group(`/v1`)

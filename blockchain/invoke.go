@@ -8,6 +8,7 @@ import (
 	_ "log"
 	"runtime"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -56,11 +57,22 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	//target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
 		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
-	if err != nil {
-		return nil, fmt.Errorf("failed to move funds: %v", err)
-	}
 
 	c := make(map[string][]map[string]string)
+
+	if err != nil {
+		if strings.Contains(err.Error(), "MVCC_READ_CONFLICT") {
+			_ = json.Unmarshal(response.Payload, &c)
+			results, _ := c["results"]
+			for _, result := range results {
+				result["code"] = "11"
+			}
+
+			return results, err
+		}
+		return nil, err
+	}
+
 	_ = json.Unmarshal(response.Payload, &c)
 
 	results, ok := c["results"]
@@ -78,7 +90,7 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	//	logger.Infof("Block Event : %v\n", evt)
 	case ccEvent := <-notifier:
 		_ = ccEvent
-		//logger.Infof("Received CC event: %v\n", ccEvent)
+		// logger.Infof("Received CC event: %v\n", ccEvent)
 	case <-time.After(time.Second * 20):
 		return nil, fmt.Errorf("did NOT receive CC event for eventId(%s)", eventID)
 	}
@@ -124,7 +136,7 @@ func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
 		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
 	if err != nil {
-		return "", fmt.Errorf("failed to move funds: %v", err)
+		return "11", err
 	}
 
 	c := make(map[string]string)
@@ -134,7 +146,7 @@ func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error
 		if response.ChaincodeStatus == 200 {
 			return "OK", nil
 		}
-		return "", fmt.Errorf("result error")
+		return "500", fmt.Errorf("result error")
 	}
 
 	//select {
