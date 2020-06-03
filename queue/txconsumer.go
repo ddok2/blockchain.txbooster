@@ -1,11 +1,6 @@
 package queue
 
 import (
-	"blockchain.txbooster/blockchain"
-	"blockchain.txbooster/cmd/common"
-	"blockchain.txbooster/db"
-	"blockchain.txbooster/model"
-	"blockchain.txbooster/utils"
 	"bytes"
 	"os"
 	"os/signal"
@@ -14,6 +9,12 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"blockchain.txbooster/blockchain"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/db"
+	"blockchain.txbooster/model"
+	"blockchain.txbooster/utils"
 )
 
 const (
