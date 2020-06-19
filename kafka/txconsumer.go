@@ -1,14 +1,9 @@
 package kafka
 
 import (
-	"blockchain.txbooster/blockchain"
-	"blockchain.txbooster/cmd/common"
-	"blockchain.txbooster/model"
-	"blockchain.txbooster/utils"
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/Shopify/sarama"
 	"os"
 	"os/signal"
 	"runtime"
@@ -16,6 +11,12 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"blockchain.txbooster/blockchain"
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/model"
+	"blockchain.txbooster/utils"
+	"github.com/Shopify/sarama"
 )
 
 const (

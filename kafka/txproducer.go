@@ -1,12 +1,13 @@
 package kafka
 
 import (
-	"blockchain.txbooster/cmd/common"
-	"blockchain.txbooster/utils"
-	"github.com/Shopify/sarama"
 	"os"
 	"os/signal"
 	"strings"
+
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/utils"
+	"github.com/Shopify/sarama"
 )
 
 type Producer struct {

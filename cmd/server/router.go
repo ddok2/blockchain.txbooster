@@ -519,12 +519,12 @@ func getBalance(c *gin.Context) {
 	msg := <-result
 	logger.Info("[getBalance] - tx : ", tx, ", resp : ", msg)
 
-	if msg == "200" {
+	if msg == args[3] {
 		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": args[3]})
 		return
 	}
 	c.JSON(http.StatusInternalServerError,
-		gin.H{"status": http.StatusInternalServerError, "message": msg},
+		gin.H{"status": msg, "message": http.StatusInternalServerError},
 	)
 }
 

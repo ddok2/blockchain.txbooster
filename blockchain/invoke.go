@@ -4,12 +4,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 	_ "log"
 	"runtime"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 )
 
 func CCTxArgs(args []string) [][]byte {
