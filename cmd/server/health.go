@@ -1,12 +1,13 @@
 package server
 
 import (
-	"blockchain.txbooster/db"
-	"blockchain.txbooster/queue"
 	"encoding/json"
 	"io/ioutil"
 	"net/http"
 	"time"
+
+	"blockchain.txbooster/db"
+	"blockchain.txbooster/queue"
 )
 
 var (

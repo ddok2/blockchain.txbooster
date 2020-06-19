@@ -1,19 +1,20 @@
 package main
 
 import (
+	"bytes"
+	"fmt"
+	"os"
+	"runtime"
+	"strconv"
+
 	"blockchain.txbooster/blockchain"
 	"blockchain.txbooster/cmd/common"
 	"blockchain.txbooster/cmd/server"
 	"blockchain.txbooster/db"
 	"blockchain.txbooster/queue"
 	"blockchain.txbooster/utils"
-	"bytes"
-	"fmt"
 	_ "github.com/dimiro1/banner/autoload"
 	"go.uber.org/zap"
-	"os"
-	"runtime"
-	"strconv"
 )
 
 var (

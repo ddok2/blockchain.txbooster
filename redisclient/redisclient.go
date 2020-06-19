@@ -1,14 +1,15 @@
 package redisclient
 
 import (
-	"blockchain.txbooster/cmd/common"
-	"blockchain.txbooster/utils"
 	"fmt"
-	"github.com/gomodule/redigo/redis"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"blockchain.txbooster/cmd/common"
+	"blockchain.txbooster/utils"
+	"github.com/gomodule/redigo/redis"
 )
 
 type Redis struct {
