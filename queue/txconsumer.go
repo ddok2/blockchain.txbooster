@@ -30,6 +30,7 @@ const (
 
 type Consumer struct {
 	fSetup *blockchain.FabricSetup
+	queue  *MessageQueue
 
 	messageToFetch   int
 	noMessageToFetch int
@@ -63,7 +64,7 @@ func insertStringSlice(s, new []string, index int) []string {
 	return append(s[:index], append(new, s[index:]...)...)
 }
 
-func (c *Consumer) Initialize(f *blockchain.FabricSetup) error {
+func (c *Consumer) Initialize(f *blockchain.FabricSetup, queue *MessageQueue) error {
 
 	logger = utils.NewLogger()
 	config = common.NewConfig()
@@ -76,7 +77,9 @@ func (c *Consumer) Initialize(f *blockchain.FabricSetup) error {
 	c.msgCount = 0
 
 	eventListener = utils.NewEventListener("result")
-	mongoDB = db.NewMongoDB()
+
+	c.queue = queue
+
 	return nil
 }
 
@@ -89,36 +92,35 @@ func (c *Consumer) RunConsumer() {
 
 	logger.Info("RunConsumer")
 
-	go func() {
+	// go func() {
+	for {
+		if msg, err := c.queue.GetMessage(); err != nil {
+			time.Sleep(1 * time.Millisecond)
+		} else {
+			c.msgCount++
+			// logger.Info("Received messages", msg)
+			// logger.Info("ConsumeClaim goroutine id: ", getGID())
+			c.aggregateTransaction(&batchMessageCount, msg, txBuffer)
 
-		for {
-			if msg, err := messageQueue.GetMessage(); err != nil {
-				time.Sleep(1 * time.Millisecond)
-			} else {
-				c.msgCount++
-				// logger.Info("Received messages", msg)
-				// logger.Info("ConsumeClaim goroutine id: ", getGID())
-				c.aggregateTransaction(&batchMessageCount, msg, txBuffer)
-
-			}
-
-			if c.checkSendTransaction(&batchMessageCount) {
-				c.sendTransaction(&batchMessageCount, txBuffer)
-				c.startTime = time.Now()
-			}
 		}
-	}()
 
-	go func() {
-		for {
-			if c.checkSendTransaction(&batchMessageCount) {
-				c.sendTransaction(&batchMessageCount, txBuffer)
-				c.startTime = time.Now()
-			}
-
-			time.Sleep(100 * time.Millisecond)
+		if c.checkSendTransaction(&batchMessageCount) {
+			c.sendTransaction(&batchMessageCount, txBuffer)
+			c.startTime = time.Now()
 		}
-	}()
+	}
+	// }()
+
+	// go func() {
+	// 	for {
+	// 		if c.checkSendTransaction(&batchMessageCount) {
+	// 			c.sendTransaction(&batchMessageCount, txBuffer)
+	// 			c.startTime = time.Now()
+	// 		}
+	//
+	// 		time.Sleep(100 * time.Millisecond)
+	// 	}
+	// }()
 
 	<-ready // Await till the consumer has been set up
 
@@ -136,7 +138,7 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	}
 
 	logger.Info("sendTransaction")
-	logger.Info("batchMessageCount : ", *batchMessageCount)
+	logger.Info(" QueueID : ", c.queue.id, "batchMessageCount : ", *batchMessageCount)
 	logger.Info("txBuffer : ", txBuffer.txArray)
 
 	txBuffer.SetFirst(strconv.Itoa(*batchMessageCount))

@@ -33,15 +33,18 @@ type Config struct {
 		LogOutput        bool   `yaml:"logOutput"`
 	}
 	MongoDb struct {
-		Ip         string `yaml:ip`
-		Port       string `yaml:port`
-		Database   string `yaml:database`
-		Collection string `yaml:collection`
+		Ip         string `yaml:"ip"`
+		Port       string `yaml:"port"`
+		Database   string `yaml:"database"`
+		Collection string `yaml:"collection"`
 	}
 	Batch struct {
 		Count         int   `yaml:"count"`
 		LingerMs      int64 `yaml:"lingerMs"`
 		MaxBytesPerTx int   `yaml:"maxBytesPerTx"`
+	}
+	Queue struct {
+		Count int `yaml:"count"`
 	}
 }
 

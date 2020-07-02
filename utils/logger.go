@@ -59,31 +59,31 @@ func (l *Logger) InitLogger() {
 }
 
 func (l *Logger) Info(v ...interface{}) {
-	Info.Println(v)
+	Info.Println(v...)
 }
 
 func (l *Logger) Infof(template string, v ...interface{}) {
-	Info.Printf(template, v)
+	Info.Printf(template, v...)
 }
 
 func (l *Logger) Warn(v ...interface{}) {
-	Warning.Println(v)
+	Warning.Println(v...)
 }
 
 func (l *Logger) Warnf(template string, v ...interface{}) {
-	Warning.Printf(template, v)
+	Warning.Printf(template, v...)
 }
 
 func (l *Logger) Trace(v ...interface{}) {
-	Trace.Println(v)
+	Trace.Println(v...)
 }
 
 func (l *Logger) Tracef(template string, v ...interface{}) {
-	Trace.Printf(template, v)
+	Trace.Printf(template, v...)
 }
 
 func (l *Logger) Error(v ...interface{}) {
-	Error.Println(v)
+	Error.Println(v...)
 }
 
 func (l *Logger) Errorf(template string, v ...interface{}) {

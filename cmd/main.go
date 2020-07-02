@@ -21,6 +21,7 @@ var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
 	messageQueue  *queue.MessageQueue
+	queueList     []*queue.MessageQueue
 	config        *common.Config
 	Active        bool
 	MongoDB       *db.MongoDB
@@ -35,23 +36,9 @@ func getGID() uint64 {
 	return n
 }
 
-// func initLogger() {
-//	config := zap.NewDevelopmentConfig()
-//	config.EncoderConfig.EncodeLevel = zapcore.CapitalColorLevelEncoder
-//	l, err := config.Build()
-//	if err != nil {
-//		logger = zap.NewNop()
-//	}
-//	logger = l
-//	zap.ReplaceGlobals(logger)
-//	defer logger.Sync()
-// }
-
 func initialize() error {
-
 	logger = utils.NewLogger()
 	logger.InitLogger()
-	// initLogger()
 
 	config = common.NewConfig()
 
@@ -62,18 +49,21 @@ func initialize() error {
 
 	eventListener = utils.NewEventListener("result")
 
+	// initialize trade queue
+	queueCount := config.Queue.Count
+	queueList = make([]*queue.MessageQueue, 0)
+	for i := 0; i < queueCount; i++ {
+		newQueue := new(queue.MessageQueue)
+		newQueue.Initialize()
+		newQueue.SetId(i)
+		queueList = append(queueList, newQueue)
+	}
+
+	// default queue
 	messageQueue = queue.NewMessageQueue()
 	messageQueue.Initialize()
 
 	Active = true
-
-	// server.CheckHealth()
-	//
-	// MongoDB = db.NewMongoDB()
-	//
-	// if !MongoDB.Connect() {
-	//	return fmt.Errorf("mongodb error")
-	// }
 
 	return nil
 }
@@ -115,7 +105,7 @@ func run() {
 		logger.Error("CreateClient error: %v\n", zap.Error(err))
 	}
 
-	router := server.SetupRouter(&fSetup)
+	router := server.SetupRouter(&fSetup, queueList)
 
 	go func() {
 		if err := router.Run(":8080"); err != nil {
@@ -124,15 +114,19 @@ func run() {
 		}
 	}()
 
-	// for i := 0; i < 5; i++ {
-	//	go func() {
-	consumer := queue.Consumer{}
-	if err := consumer.Initialize(&fSetup); err != nil {
-		logger.Error(err.Error())
-	}
-	consumer.RunConsumer()
-	//	}()
+	// consumer := queue.Consumer{}
+	// if err := consumer.Initialize(&fSetup); err != nil {
+	// 	logger.Error(err.Error())
 	// }
+	// consumer.RunConsumer()
+
+	for _, q := range queueList {
+		consumer := &queue.Consumer{}
+		if err := consumer.Initialize(&fSetup, q); err != nil {
+			logger.Error(err.Error())
+		}
+		go consumer.RunConsumer()
+	}
 
 	fmt.Scanln()
 }

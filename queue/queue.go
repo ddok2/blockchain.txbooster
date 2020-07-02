@@ -9,6 +9,7 @@ import (
 type MessageQueue struct {
 	rwMutex *sync.RWMutex
 	queue   *list.List
+	id      int
 }
 
 var messageQueue *MessageQueue
@@ -29,6 +30,7 @@ func (mq *MessageQueue) Initialize() {
 func (mq *MessageQueue) SendMessage(msg string) {
 	mq.rwMutex.Lock()
 	defer mq.rwMutex.Unlock()
+	logger.Info("[SendMessage] - QueueID : ", mq.id, " msg: ", msg)
 	mq.queue.PushBack(msg)
 }
 
@@ -48,5 +50,12 @@ func (mq *MessageQueue) GetMessage() (string, error) {
 func (mq *MessageQueue) Finalize() {
 	mq.rwMutex.Lock()
 	defer mq.rwMutex.Unlock()
+}
 
+func (mq *MessageQueue) GetId() int {
+	return mq.id
+}
+
+func (mq *MessageQueue) SetId(id int) {
+	mq.id = id
 }

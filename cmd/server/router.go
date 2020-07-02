@@ -29,8 +29,9 @@ const (
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
-	messageQueue  *queue.MessageQueue
-	fSetup        *blockchain.FabricSetup
+	// messageQueue  *queue.MessageQueue
+	queueList []*queue.MessageQueue
+	fSetup    *blockchain.FabricSetup
 )
 
 type Response struct {
@@ -38,11 +39,12 @@ type Response struct {
 	Message string `json:"message" example:"ERROR"`
 }
 
-func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
+func SetupRouter(f *blockchain.FabricSetup, q []*queue.MessageQueue) *gin.Engine {
 	logger = utils.NewLogger()
 
 	eventListener = utils.NewEventListener("result")
-	messageQueue = queue.NewMessageQueue()
+	// messageQueue = queue.NewMessageQueue()
+	queueList = q
 
 	fSetup = f
 
@@ -297,7 +299,9 @@ func registerUser(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	messageQueue.SendMessage(tx)
+	queueIndex := utils.SelectQueueIndex(args[3], len(queueList))
+	queueList[queueIndex].SendMessage(tx)
+	// messageQueue.SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -374,7 +378,9 @@ func transferCoin(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	messageQueue.SendMessage(tx)
+	queueIndex := utils.SelectQueueIndex(args[5], len(queueList))
+	queueList[queueIndex].SendMessage(tx)
+	// messageQueue.SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -510,7 +516,7 @@ func getBalance(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	messageQueue.SendMessage(tx)
+	// messageQueue.SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
