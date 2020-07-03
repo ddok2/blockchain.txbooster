@@ -7,11 +7,15 @@ networks:
 
 services:
   txbooster:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
     container_name: txbooster
     image: txbooster
     ports:
       - '8080:8080'
     volumes:
-      - ./booster.log:/usr/local/booster/log
+#      - ./booster.log:/usr/local/booster/log
+      - ./log:/go/src/blockchain.txbooster/log
     networks:
       - exchange

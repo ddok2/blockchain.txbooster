@@ -10,21 +10,18 @@ import (
 	"blockchain.txbooster/blockchain"
 	"blockchain.txbooster/cmd/common"
 	"blockchain.txbooster/cmd/server"
-	"blockchain.txbooster/db"
 	"blockchain.txbooster/queue"
 	"blockchain.txbooster/utils"
 	_ "github.com/dimiro1/banner/autoload"
+	"github.com/joho/godotenv"
 	"go.uber.org/zap"
 )
 
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
-	messageQueue  *queue.MessageQueue
 	queueList     []*queue.MessageQueue
 	config        *common.Config
-	Active        bool
-	MongoDB       *db.MongoDB
 )
 
 func getGID() uint64 {
@@ -50,7 +47,7 @@ func initialize() error {
 	eventListener = utils.NewEventListener("result")
 
 	// initialize trade queue
-	queueCount := config.Queue.Count
+	queueCount := config.Queue.Count + 1
 	queueList = make([]*queue.MessageQueue, 0)
 	for i := 0; i < queueCount; i++ {
 		newQueue := new(queue.MessageQueue)
@@ -60,10 +57,8 @@ func initialize() error {
 	}
 
 	// default queue
-	messageQueue = queue.NewMessageQueue()
-	messageQueue.Initialize()
-
-	Active = true
+	// messageQueue = queue.NewMessageQueue()
+	// messageQueue.Initialize()
 
 	return nil
 }
@@ -147,7 +142,12 @@ func finalize() {
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 
-	if err := initialize(); err != nil {
+	err := godotenv.Load()
+	if err != nil {
+		logger.Error(err.Error())
+		return
+	}
+	if err = initialize(); err != nil {
 		logger.Error(err.Error())
 		return
 	}

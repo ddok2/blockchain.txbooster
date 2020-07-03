@@ -29,9 +29,8 @@ const (
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
-	// messageQueue  *queue.MessageQueue
-	queueList []*queue.MessageQueue
-	fSetup    *blockchain.FabricSetup
+	queueList     []*queue.MessageQueue
+	fSetup        *blockchain.FabricSetup
 )
 
 type Response struct {
@@ -43,7 +42,6 @@ func SetupRouter(f *blockchain.FabricSetup, q []*queue.MessageQueue) *gin.Engine
 	logger = utils.NewLogger()
 
 	eventListener = utils.NewEventListener("result")
-	// messageQueue = queue.NewMessageQueue()
 	queueList = q
 
 	fSetup = f
@@ -299,9 +297,9 @@ func registerUser(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	queueIndex := utils.SelectQueueIndex(args[3], len(queueList))
-	queueList[queueIndex].SendMessage(tx)
-	// messageQueue.SendMessage(tx)
+	// queueIndex := utils.SelectQueueIndex(args[3], len(queueList))
+	// queueList[queueIndex].SendMessage(tx)
+	queueList[len(queueList)-1].SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -516,7 +514,8 @@ func getBalance(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	// messageQueue.SendMessage(tx)
+	queueList[len(queueList)-1].SendMessage(tx)
+
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
