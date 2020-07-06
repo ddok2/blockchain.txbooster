@@ -41,12 +41,12 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	transientDataMap := make(map[string][]byte)
 	transientDataMap["result"] = []byte("Transient data in invoke")
 
-	//regblkevt, blkevent, err := setup.event.RegisterBlockEvent()
-	//if err != nil {
+	// regblkevt, blkevent, err := setup.event.RegisterBlockEvent()
+	// if err != nil {
 	//	return "", err
-	//}
+	// }
 	//
-	//defer setup.event.Unregister(regblkevt)
+	// defer setup.event.Unregister(regblkevt)
 
 	reg, notifier, err := setup.event.RegisterChaincodeEvent(setup.ChainCodeID, eventID)
 	if err != nil {
@@ -55,9 +55,9 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	}
 	defer setup.event.Unregister(reg)
 
-	//target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
+	target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
-		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
+		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap}, target)
 
 	c := make(map[string][]map[string]string)
 
@@ -82,7 +82,7 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	}
 
 	select {
-	//case evt, ok := <-blkevent:
+	// case evt, ok := <-blkevent:
 	//	if ok {
 	//		logger.Info("evt.Block : ", evt.Block.String())
 	//	} else {
@@ -97,16 +97,16 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	}
 
 	// display response
-	//for (ProposalResponse pres : responses) {
+	// for (ProposalResponse pres : responses) {
 	//	String stringResponse = new String(pres.getChaincodeActionResponsePayload());
 	//	JSONObject jsonObj = new JSONObject(stringResponse);
 	//	JSONArray jsonArr = (JSONArray) jsonObj.get("results");
 	//	for(int i = 0; i < jsonArr.length(); ++i) {
 	//		log.info("status: " + jsonArr.getString(i));
 	//	}
-	//}
+	// }
 
-	//logger.Info("response: ", response)
+	// logger.Info("response: ", response)
 
 	return results, nil
 
@@ -120,22 +120,22 @@ func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error
 	transientDataMap := make(map[string][]byte)
 	transientDataMap["result"] = []byte("Transient data in invoke")
 
-	//regblkevt, blkevent, err := setup.event.RegisterBlockEvent()
-	//if err != nil {
+	// regblkevt, blkevent, err := setup.event.RegisterBlockEvent()
+	// if err != nil {
 	//	return "", err
-	//}
+	// }
 	//
-	//defer setup.event.Unregister(regblkevt)
+	// defer setup.event.Unregister(regblkevt)
 
-	//reg, notifier, err := setup.event.RegisterChaincodeEvent(setup.ChainCodeID, eventID)
-	//if err != nil {
+	// reg, notifier, err := setup.event.RegisterChaincodeEvent(setup.ChainCodeID, eventID)
+	// if err != nil {
 	//	return nil, err
-	//}
-	//defer setup.event.Unregister(reg)
+	// }
+	// defer setup.event.Unregister(reg)
 
-	//target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
+	// target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
-		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
+		Fcn: fcn, Args: CCTxArgs(args)})
 	if err != nil {
 		return "11", err
 	}
@@ -150,20 +150,20 @@ func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error
 		return "500", fmt.Errorf("result error")
 	}
 
-	//select {
-	////case evt, ok := <-blkevent:
-	////	if ok {
-	////		logger.Info("evt.Block : ", evt.Block.String())
-	////	} else {
-	////		logger.Info("Error")
-	////	}
-	////	logger.Infof("Block Event : %v\n", evt)
-	//case ccEvent := <-notifier:
+	// select {
+	// //case evt, ok := <-blkevent:
+	// //	if ok {
+	// //		logger.Info("evt.Block : ", evt.Block.String())
+	// //	} else {
+	// //		logger.Info("Error")
+	// //	}
+	// //	logger.Infof("Block Event : %v\n", evt)
+	// case ccEvent := <-notifier:
 	//	_ = ccEvent
 	//	//logger.Infof("Received CC event: %v\n", ccEvent)
-	//case <-time.After(time.Second * 20):
+	// case <-time.After(time.Second * 20):
 	//	return nil, fmt.Errorf("did NOT receive CC event for eventId(%s)", eventID)
-	//}
+	// }
 
 	return results, nil
 

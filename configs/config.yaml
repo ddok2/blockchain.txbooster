@@ -42,8 +42,8 @@ organizations:
     cryptoPath: peerOrganizations/nuriorg.exchange.com/users/{userName}@nuriorg.exchange.com/msp
     peers:
       - peer0.nuriorg.exchange.com
-#    certificateAuthorities:
-#      - ca.nuriorg.exchange.com
+    certificateAuthorities:
+      - ca.nuriorg.exchange.com
 orderers:
   orderer0.exchange.com:
     url: orderer0.exchange.com:7050
@@ -125,46 +125,3 @@ certificateAuthorities:
     caName: ca.nuriorg.exchange.com
     tlsCACerts:
       path: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.exchange.com/ca/ca.nuriorg.exchange.com-cert.pem
-entityMatchers:
-  peer:
-    - pattern: (\w*)peer0.nuriorg.exchange.com(\w*)
-      urlSubstitutionExp: peer0.nuriorg.exchange.com:7051
-      eventUrlSubstitutionExp: peer0.nuriorg.exchange.com:7053
-      sslTargetOverrideUrlSubstitutionExp: peer0.nuriorg.exchange.com
-      mappedHost: peer0.nuriorg.exchange.com
-    - pattern: (\w*)peer1.nuriorg.exchange.com(\w*)
-      urlSubstitutionExp: peer1.nuriorg.exchange.com:8051
-      eventUrlSubstitutionExp: peer1.nuriorg.exchange.com:8053
-      sslTargetOverrideUrlSubstitutionExp: peer1.nuriorg.exchange.com
-      mappedHost: peer1.nuriorg.exchange.com
-    - pattern: (\w*)peer0.nflexorg.exchange.com(\w*)
-      urlSubstitutionExp: peer0.nflexorg.exchange.com:9051
-      eventUrlSubstitutionExp: peer0.nflexorg.exchange.com:9053
-      sslTargetOverrideUrlSubstitutionExp: peer0.nflexorg.exchange.com
-      mappedHost: peer0.nflexorg.exchange.com
-    - pattern: (\w*)peer1.nflexorg.exchange.com(\w*)
-      urlSubstitutionExp: peer1.nflexorg.exchange.com:10051
-      eventUrlSubstitutionExp: peer1.nflexorg.exchange.com:10053
-      sslTargetOverrideUrlSubstitutionExp: peer1.nflexorg.exchange.com
-      mappedHost: peer1.nflexorg.exchange.com
-  orderer:
-    - pattern: (\w*)orderer0.exchange.com(\w*)
-      urlSubstitutionExp: orderer0.exchange.com:7050
-      sslTargetOverrideUrlSubstitutionExp: orderer0.exchange.com
-      mappedHost: orderer0.exchange.com
-    - pattern: (\w*)orderer1.exchange.com(\w*)
-      urlSubstitutionExp: orderer1.exchange.com:8050
-      sslTargetOverrideUrlSubstitutionExp: orderer1.exchange.com
-      mappedHost: orderer1.exchange.com
-    - pattern: (\w*)orderer2.exchange.com(\w*)
-      urlSubstitutionExp: orderer2.exchange.com:9050
-      sslTargetOverrideUrlSubstitutionExp: orderer2.exchange.com
-      mappedHost: orderer2.exchange.com
-    - pattern: (\w*)orderer3.exchange.com(\w*)
-      urlSubstitutionExp: orderer3.exchange.com:10050
-      sslTargetOverrideUrlSubstitutionExp: orderer3.exchange.com
-      mappedHost: orderer3.exchange.com
-  certificateAuthorities:
-    - pattern: (\w*)ca.nuriorg.exchange.com(\w*)
-      urlSubstitutionExp: http://localhost:17054
-      mappedHost: ca.nuriorg.exchange.com

@@ -12,6 +12,7 @@ var eventListener *EventListener
 
 func NewEventListener(name string) *EventListener {
 	if eventListener == nil {
+		logger.Info("[NEW EVENT LISTENER] - ", name)
 		eventListener = new(EventListener)
 		eventListener.rwMutex = new(sync.RWMutex)
 		eventListener.name = name

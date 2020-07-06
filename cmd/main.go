@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"fmt"
 	"os"
 	"runtime"
 	"strconv"
@@ -10,6 +9,7 @@ import (
 	"blockchain.txbooster/blockchain"
 	"blockchain.txbooster/cmd/common"
 	"blockchain.txbooster/cmd/server"
+	"blockchain.txbooster/db"
 	"blockchain.txbooster/queue"
 	"blockchain.txbooster/utils"
 	_ "github.com/dimiro1/banner/autoload"
@@ -22,6 +22,8 @@ var (
 	eventListener *utils.EventListener
 	queueList     []*queue.MessageQueue
 	config        *common.Config
+	Active        bool
+	MongoDB       *db.MongoDB
 )
 
 func getGID() uint64 {
@@ -56,14 +58,20 @@ func initialize() error {
 		queueList = append(queueList, newQueue)
 	}
 
-	// default queue
-	// messageQueue = queue.NewMessageQueue()
-	// messageQueue.Initialize()
+	Active = true
+
+	// server.CheckHealth()
+	//
+	// MongoDB = db.NewMongoDB()
+	//
+	// if !MongoDB.Connect() {
+	//	return fmt.Errorf("mongodb error")
+	// }
 
 	return nil
 }
 
-func run() {
+func run() (*blockchain.FabricSetup, error) {
 
 	fSetup := blockchain.FabricSetup{
 
@@ -82,16 +90,16 @@ func run() {
 	err := fSetup.Initialize(false)
 	if err != nil {
 		logger.Error("Unable to initialize the Fabric SDK: %+v\n", zap.Error(err))
-		return
+		return nil, err
 	}
 
-	defer fSetup.CloseSDK()
+	// defer fSetup.CloseSDK()
 
 	if config.Fabric.ChainCodeInstall {
 		err = fSetup.InstallAndInstantiateCC()
 		if err != nil {
 			logger.Error("Unable to install and instantiate the chaincode: %v\n", zap.Error(err))
-			return
+			return nil, err
 		}
 	}
 
@@ -117,13 +125,19 @@ func run() {
 
 	for _, q := range queueList {
 		consumer := &queue.Consumer{}
-		if err := consumer.Initialize(&fSetup, q); err != nil {
+		if err := consumer.Initialize(
+			&fSetup,
+			logger,
+			config,
+			eventListener,
+			q,
+		); err != nil {
 			logger.Error(err.Error())
 		}
 		go consumer.RunConsumer()
 	}
 
-	fmt.Scanln()
+	return &fSetup, nil
 }
 
 func finalize() {
@@ -156,7 +170,10 @@ func main() {
 
 	logger.Info("TxBooster started...")
 
-	go run()
+	fSetup, err := run()
+	if fSetup != nil {
+		defer fSetup.CloseSDK()
+	}
 
 	end := make(chan string)
 

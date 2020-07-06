@@ -4,13 +4,14 @@ fabric:
   chaincodeInstall: false
   ordererID: orderer0.exchange.com
   channelID: exchange-channel
+  channelConfig: ./configs/channel.tx
   chainCodeID: exchange
-  chainCodePath: exchange
+  chainCodePath: github.com/chaincode/exchange-ex
   orgAdmin: Admin
   orgName: NuriOrg
   configFile: ./configs/config.yaml
   userName: User1
-#  channelConfig: ./configs/channel.tx
+
 
 kafka:
   version: 1.0.0
