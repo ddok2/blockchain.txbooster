@@ -210,7 +210,7 @@ func (c *Consumer) checkSendTransaction(batchMessageCount *int) bool {
 
 func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuffer *TxBuffer) {
 	txArr := strings.Split(tx, ",")
-	isDuplicate := false
+	//isDuplicate := false
 
 	// if txArr[1] == RegisterMember {
 	//	isDuplicate = !c.txKeyRegistry.Set(txArr[RegisterWalletOffset], tx)
@@ -223,25 +223,25 @@ func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuf
 	//	}
 	// }
 
-	if isDuplicate {
-		logger.Info(txArr[2], " duplicated")
-		// if err := c.redisClient.Set(txArr[0], "400"); err != nil {
-		//	logger.Errorf(err.Error())
-		//	return
-		// }
+	//if isDuplicate {
+	//	logger.Info(txArr[2], " duplicated")
+	//	// if err := c.redisClient.Set(txArr[0], "400"); err != nil {
+	//	//	logger.Errorf(err.Error())
+	//	//	return
+	//	// }
+	//
+	//	// txProducer.runProducer(tx)
+	//} else {
+	*batchMessageCount++
+	// logger.Info("batchMessageCount : ", c.batchMessageCount)
+	// logger.Info("txArr : ", txArr)
 
-		// txProducer.runProducer(tx)
+	if *batchMessageCount == 1 {
+		txBuffer.Append(1, txArr...)
 	} else {
-		*batchMessageCount++
-		// logger.Info("batchMessageCount : ", c.batchMessageCount)
-		// logger.Info("txArr : ", txArr)
-
-		if *batchMessageCount == 1 {
-			txBuffer.Append(1, txArr...)
-		} else {
-			txBuffer.Append(0, txArr...)
-		}
-
-		// logger.Info("txArray : ", c.txArray)
+		txBuffer.Append(0, txArr...)
 	}
+
+	// logger.Info("txArray : ", c.txArray)
+	//}
 }
