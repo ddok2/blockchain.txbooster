@@ -303,6 +303,214 @@
                 }
             }
         },
+        "/transaction/payment": {
+            "post": {
+                "description": "payment",
+                "consumes": [
+                    "application/x-www-form-urlencoded"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "transaction"
+                ],
+                "summary": "Payment",
+                "parameters": [
+                    {
+                        "description": "Transaction ID",
+                        "name": "txID",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Sender Wallet Address",
+                        "name": "senderWalletAddress",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Sender Wallet Current Balance",
+                        "name": "senderBalance",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Receiver Wallet Address",
+                        "name": "receiverWalletAddress",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Receiver Wallet Current Balance",
+                        "name": "receiverBalance",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Amount",
+                        "name": "amount",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Fee",
+                        "name": "fee",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7: C2A, 8: C2C, 9:CashOut",
+                        "name": "txFlag",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "description": "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
+                        "name": "txTime",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "400": {
+                        "description": "Incorrect arguments. Expecting 4 arguments",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "421": {
+                        "description": "Retrieve member error",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid argument",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "430": {
+                        "description": "Sender account not found",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "431": {
+                        "description": "Sender account frozen",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "432": {
+                        "description": "Sender account insufficient balance",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "433": {
+                        "description": "Receiver account not found",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "434": {
+                        "description": "Receiver account frozen",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "440": {
+                        "description": "One time transfer limit error",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "441": {
+                        "description": "One day transfer limit error",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "442": {
+                        "description": "Custom one time transfer limit error",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "443": {
+                        "description": "Custom one day transfer limit error",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "444": {
+                        "description": "Receiver wallet limit error",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "452": {
+                        "description": "Duplicate transaction ID",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "460": {
+                        "description": "Incorrect sender balance",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "461": {
+                        "description": "Incorrect receiver balance",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/server.Response"
+                        }
+                    }
+                }
+            }
+        },
         "/transaction/recoverfrozenaccount": {
             "post": {
                 "description": "Recover Frozen Member",
@@ -406,7 +614,7 @@
         },
         "/transaction/registercompany": {
             "post": {
-                "description": "Registration of Exchange Company member",
+                "description": "Rollback",
                 "consumes": [
                     "application/x-www-form-urlencoded"
                 ],
@@ -416,7 +624,7 @@
                 "tags": [
                     "transaction"
                 ],
-                "summary": "Register Company",
+                "summary": "Rollback",
                 "parameters": [
                     {
                         "description": "Transaction ID",
@@ -428,8 +636,8 @@
                         }
                     },
                     {
-                        "description": "DeX Member ID",
-                        "name": "memberId",
+                        "description": "Sender Wallet Address",
+                        "name": "senderWalletAddress",
                         "in": "body",
                         "required": true,
                         "schema": {
@@ -437,8 +645,8 @@
                         }
                     },
                     {
-                        "description": "Country Code",
-                        "name": "countryCode",
+                        "description": "Sender Wallet Current Balance",
+                        "name": "senderBalance",
                         "in": "body",
                         "required": true,
                         "schema": {
@@ -446,8 +654,8 @@
                         }
                     },
                     {
-                        "description": "Member Role",
-                        "name": "memberRole",
+                        "description": "Receiver Wallet Address",
+                        "name": "receiverWalletAddress",
                         "in": "body",
                         "required": true,
                         "schema": {
@@ -455,12 +663,48 @@
                         }
                     },
                     {
-                        "description": "Wallet Address",
-                        "name": "walletAddress",
+                        "description": "Receiver Wallet Current Balance",
+                        "name": "receiverBalance",
                         "in": "body",
                         "required": true,
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Amount",
+                        "name": "amount",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Fee",
+                        "name": "fee",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Fee To Go(Admin Account/Wallet Address)",
+                        "name": "feeToGo",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7: C2A, 8: C2C, 9:CashOut",
+                        "name": "txFlag",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
                         }
                     },
                     {
@@ -468,14 +712,6 @@
                         "name": "txTime",
                         "in": "body",
                         "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Member Level",
-                        "name": "memberLevel",
-                        "in": "body",
                         "schema": {
                             "type": "string"
                         }
@@ -489,31 +725,7 @@
                         }
                     },
                     "400": {
-                        "description": "Incorrect arguments. Expecting 7 arguments",
-                        "schema": {
-                            "$ref": "#/definitions/server.Response"
-                        }
-                    },
-                    "420": {
-                        "description": "Already registered",
-                        "schema": {
-                            "$ref": "#/definitions/server.Response"
-                        }
-                    },
-                    "421": {
-                        "description": "Retrieve member error",
-                        "schema": {
-                            "$ref": "#/definitions/server.Response"
-                        }
-                    },
-                    "422": {
-                        "description": "Invalid argument",
-                        "schema": {
-                            "$ref": "#/definitions/server.Response"
-                        }
-                    },
-                    "452": {
-                        "description": "Duplicate transaction ID",
+                        "description": "Incorrect arguments. Expecting 10 arguments",
                         "schema": {
                             "$ref": "#/definitions/server.Response"
                         }
@@ -560,8 +772,26 @@
                         }
                     },
                     {
+                        "description": "VS Code",
+                        "name": "vsCode",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "description": "Country Code",
                         "name": "countryCode",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Currency Code",
+                        "name": "currencyCode",
                         "in": "body",
                         "required": true,
                         "schema": {
@@ -728,7 +958,7 @@
                         }
                     },
                     {
-                        "description": "1 : C2C, 2: B2C, 3: B2B, 4: E-Charge",
+                        "description": "1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7: C2A, 8: C2C, 9:CashOut",
                         "name": "txFlag",
                         "in": "body",
                         "required": true,

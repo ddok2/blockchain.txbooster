@@ -213,6 +213,145 @@ paths:
       summary: Issue Coin
       tags:
       - transaction
+  /transaction/payment:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: payment
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: Sender Wallet Address
+        in: body
+        name: senderWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Sender Wallet Current Balance
+        in: body
+        name: senderBalance
+        required: true
+        schema:
+          type: string
+      - description: Receiver Wallet Address
+        in: body
+        name: receiverWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Receiver Wallet Current Balance
+        in: body
+        name: receiverBalance
+        required: true
+        schema:
+          type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: Fee
+        in: body
+        name: fee
+        required: true
+        schema:
+          type: string
+      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
+          C2A, 8: C2C, 9:CashOut'
+        in: body
+        name: txFlag
+        required: true
+        schema:
+          type: integer
+      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: body
+        name: txTime
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/server.Response'
+        "400":
+          description: Incorrect arguments. Expecting 4 arguments
+          schema:
+            $ref: '#/definitions/server.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "422":
+          description: Invalid argument
+          schema:
+            $ref: '#/definitions/server.Response'
+        "430":
+          description: Sender account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "431":
+          description: Sender account frozen
+          schema:
+            $ref: '#/definitions/server.Response'
+        "432":
+          description: Sender account insufficient balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "433":
+          description: Receiver account not found
+          schema:
+            $ref: '#/definitions/server.Response'
+        "434":
+          description: Receiver account frozen
+          schema:
+            $ref: '#/definitions/server.Response'
+        "440":
+          description: One time transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "441":
+          description: One day transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "442":
+          description: Custom one time transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "443":
+          description: Custom one day transfer limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "444":
+          description: Receiver wallet limit error
+          schema:
+            $ref: '#/definitions/server.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/server.Response'
+        "460":
+          description: Incorrect sender balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "461":
+          description: Incorrect receiver balance
+          schema:
+            $ref: '#/definitions/server.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/server.Response'
+      summary: Payment
+      tags:
+      - transaction
   /transaction/recoverfrozenaccount:
     post:
       consumes:
@@ -284,7 +423,7 @@ paths:
     post:
       consumes:
       - application/x-www-form-urlencoded
-      description: Registration of Exchange Company member
+      description: Rollback
       parameters:
       - description: Transaction ID
         in: body
@@ -292,39 +431,59 @@ paths:
         required: true
         schema:
           type: string
-      - description: DeX Member ID
+      - description: Sender Wallet Address
         in: body
-        name: memberId
+        name: senderWalletAddress
         required: true
         schema:
           type: string
-      - description: Country Code
+      - description: Sender Wallet Current Balance
         in: body
-        name: countryCode
+        name: senderBalance
         required: true
         schema:
           type: string
-      - description: Member Role
+      - description: Receiver Wallet Address
         in: body
-        name: memberRole
+        name: receiverWalletAddress
         required: true
         schema:
           type: string
-      - description: Wallet Address
+      - description: Receiver Wallet Current Balance
         in: body
-        name: walletAddress
+        name: receiverBalance
         required: true
         schema:
           type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: Fee
+        in: body
+        name: fee
+        required: true
+        schema:
+          type: string
+      - description: Fee To Go(Admin Account/Wallet Address)
+        in: body
+        name: feeToGo
+        required: true
+        schema:
+          type: string
+      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
+          C2A, 8: C2C, 9:CashOut'
+        in: body
+        name: txFlag
+        required: true
+        schema:
+          type: integer
       - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
         in: body
         name: txTime
         required: true
-        schema:
-          type: string
-      - description: Member Level
-        in: body
-        name: memberLevel
         schema:
           type: string
       produces:
@@ -335,30 +494,14 @@ paths:
           schema:
             $ref: '#/definitions/server.Response'
         "400":
-          description: Incorrect arguments. Expecting 7 arguments
-          schema:
-            $ref: '#/definitions/server.Response'
-        "420":
-          description: Already registered
-          schema:
-            $ref: '#/definitions/server.Response'
-        "421":
-          description: Retrieve member error
-          schema:
-            $ref: '#/definitions/server.Response'
-        "422":
-          description: Invalid argument
-          schema:
-            $ref: '#/definitions/server.Response'
-        "452":
-          description: Duplicate transaction ID
+          description: Incorrect arguments. Expecting 10 arguments
           schema:
             $ref: '#/definitions/server.Response'
         "500":
           description: Internal server error
           schema:
             $ref: '#/definitions/server.Response'
-      summary: Register Company
+      summary: Rollback
       tags:
       - transaction
   /transaction/registeruser:
@@ -379,9 +522,21 @@ paths:
         required: true
         schema:
           type: string
+      - description: VS Code
+        in: body
+        name: vsCode
+        required: true
+        schema:
+          type: string
       - description: Country Code
         in: body
         name: countryCode
+        required: true
+        schema:
+          type: string
+      - description: Currency Code
+        in: body
+        name: currencyCode
         required: true
         schema:
           type: string
@@ -490,7 +645,8 @@ paths:
         required: true
         schema:
           type: string
-      - description: '1 : C2C, 2: B2C, 3: B2B, 4: E-Charge'
+      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
+          C2A, 8: C2C, 9:CashOut'
         in: body
         name: txFlag
         required: true

@@ -55,9 +55,9 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	}
 	defer setup.event.Unregister(reg)
 
-	target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
+	// target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
-		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap}, target)
+		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
 
 	c := make(map[string][]map[string]string)
 
@@ -135,7 +135,7 @@ func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error
 
 	// target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
-		Fcn: fcn, Args: CCTxArgs(args)})
+		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
 	if err != nil {
 		return "11", err
 	}

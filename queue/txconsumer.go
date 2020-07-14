@@ -15,8 +15,10 @@ import (
 )
 
 const (
-	RegisterMember = "1"
-	TransferCoin   = "2"
+	RegisterMember           = "1"
+	TransferCoin             = "2"
+	BatchProcessChaincodeFnc = "batchProcess"
+	BatchPaymentChaincodeFnc = "batchPayment"
 )
 
 const (
@@ -157,7 +159,6 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	if *batchMessageCount <= 0 {
 		return
 	}
-
 	logger.Info("sendTransaction")
 	logger.Info(" QueueID : ", c.queue.id, "batchMessageCount : ", *batchMessageCount)
 	logger.Info("txBuffer : ", txBuffer.txArray)
@@ -176,22 +177,21 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	}()
 
 	go func() {
-		results, err := c.fSetup.Invoke("batchProcess", tempTxArray)
-		// results, err := c.fSetup.Invoke("batch", tempTxArray)
+		var chaincodeFnc = BatchPaymentChaincodeFnc
+		if c.queue.GetId() == config.Queue.Count {
+			chaincodeFnc = BatchProcessChaincodeFnc
+		}
+
+		results, err := c.fSetup.Invoke(chaincodeFnc, tempTxArray)
 		if err != nil {
-			logger.Error("Invoke Error: ", err.Error())
-			return
+			logger.Error("Invoke Error: ", err.Error(), tempTxArray)
+			// return
 		}
 
 		for i, val := range results {
 			_ = i
-			// logger.Info("i: ", i, ", val[\"UUID\"] : ", val["uuid"], ", val[\"code\"] : ", val["code"])
 			eventListener.Emit(val["uuid"], val["code"])
-			// mongoDB.Delete(val["UUID"])
-
 		}
-		// elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
-		// logger.Info("elapsedTime : ", elapsedTime)
 	}()
 }
 
