@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"fmt"
 	"os"
 	"runtime"
 	"strconv"
@@ -14,13 +13,14 @@ import (
 	"blockchain.txbooster/queue"
 	"blockchain.txbooster/utils"
 	_ "github.com/dimiro1/banner/autoload"
+	"github.com/joho/godotenv"
 	"go.uber.org/zap"
 )
 
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
-	messageQueue  *queue.MessageQueue
+	queueList     []*queue.MessageQueue
 	config        *common.Config
 	Active        bool
 	MongoDB       *db.MongoDB
@@ -35,23 +35,9 @@ func getGID() uint64 {
 	return n
 }
 
-// func initLogger() {
-//	config := zap.NewDevelopmentConfig()
-//	config.EncoderConfig.EncodeLevel = zapcore.CapitalColorLevelEncoder
-//	l, err := config.Build()
-//	if err != nil {
-//		logger = zap.NewNop()
-//	}
-//	logger = l
-//	zap.ReplaceGlobals(logger)
-//	defer logger.Sync()
-// }
-
 func initialize() error {
-
 	logger = utils.NewLogger()
 	logger.InitLogger()
-	// initLogger()
 
 	config = common.NewConfig()
 
@@ -62,8 +48,15 @@ func initialize() error {
 
 	eventListener = utils.NewEventListener("result")
 
-	messageQueue = queue.NewMessageQueue()
-	messageQueue.Initialize()
+	// initialize trade queue
+	queueCount := config.Queue.Count + 1
+	queueList = make([]*queue.MessageQueue, 0)
+	for i := 0; i < queueCount; i++ {
+		newQueue := new(queue.MessageQueue)
+		newQueue.Initialize()
+		newQueue.SetId(i)
+		queueList = append(queueList, newQueue)
+	}
 
 	Active = true
 
@@ -78,7 +71,7 @@ func initialize() error {
 	return nil
 }
 
-func run() {
+func run() (*blockchain.FabricSetup, error) {
 
 	fSetup := blockchain.FabricSetup{
 
@@ -97,16 +90,16 @@ func run() {
 	err := fSetup.Initialize(false)
 	if err != nil {
 		logger.Error("Unable to initialize the Fabric SDK: %+v\n", zap.Error(err))
-		return
+		return nil, err
 	}
 
-	defer fSetup.CloseSDK()
+	// defer fSetup.CloseSDK()
 
 	if config.Fabric.ChainCodeInstall {
 		err = fSetup.InstallAndInstantiateCC()
 		if err != nil {
 			logger.Error("Unable to install and instantiate the chaincode: %v\n", zap.Error(err))
-			return
+			return nil, err
 		}
 	}
 
@@ -115,7 +108,7 @@ func run() {
 		logger.Error("CreateClient error: %v\n", zap.Error(err))
 	}
 
-	router := server.SetupRouter(&fSetup)
+	router := server.SetupRouter(&fSetup, queueList)
 
 	go func() {
 		if err := router.Run(":8080"); err != nil {
@@ -124,17 +117,27 @@ func run() {
 		}
 	}()
 
-	// for i := 0; i < 5; i++ {
-	//	go func() {
-	consumer := queue.Consumer{}
-	if err := consumer.Initialize(&fSetup); err != nil {
-		logger.Error(err.Error())
-	}
-	consumer.RunConsumer()
-	//	}()
+	// consumer := queue.Consumer{}
+	// if err := consumer.Initialize(&fSetup); err != nil {
+	// 	logger.Error(err.Error())
 	// }
+	// consumer.RunConsumer()
 
-	fmt.Scanln()
+	for _, q := range queueList {
+		consumer := &queue.Consumer{}
+		if err := consumer.Initialize(
+			&fSetup,
+			logger,
+			config,
+			eventListener,
+			q,
+		); err != nil {
+			logger.Error(err.Error())
+		}
+		go consumer.RunConsumer()
+	}
+
+	return &fSetup, nil
 }
 
 func finalize() {
@@ -153,7 +156,12 @@ func finalize() {
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 
-	if err := initialize(); err != nil {
+	err := godotenv.Load()
+	if err != nil {
+		logger.Error(err.Error())
+		return
+	}
+	if err = initialize(); err != nil {
 		logger.Error(err.Error())
 		return
 	}
@@ -162,7 +170,10 @@ func main() {
 
 	logger.Info("TxBooster started...")
 
-	go run()
+	fSetup, err := run()
+	if fSetup != nil {
+		defer fSetup.CloseSDK()
+	}
 
 	end := make(chan string)
 

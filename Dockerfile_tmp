@@ -1,0 +1,9 @@
+FROM alpine:3.10
+MAINTAINER Sungyub NA <syna@nuritelecom.com>
+WORKDIR /usr/local/booster
+COPY main .
+COPY configs ./configs/
+COPY crypto-config ./crypto-config
+COPY .env.example .env
+EXPOSE 8080
+CMD ./main

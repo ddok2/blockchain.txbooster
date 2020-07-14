@@ -1,8 +1,12 @@
-FROM alpine:3.10
+FROM golang:1.14-alpine
+
 MAINTAINER Sungyub NA <syna@nuritelecom.com>
-WORKDIR /usr/local/booster
-COPY main /usr/local/booster
-COPY configs /usr/local/booster/configs
+WORKDIR /go/src/blockchain.txbooster
+
+COPY . .
+COPY .env.example .env
+
+RUN CGO_ENABLED=0 go build cmd/main.go
 EXPOSE 8080
-COPY crypto-config_new  /Users/sung/Development/10.nuritelecom/hf-production/exchange-bc-production/crypto-config
-CMD ./main
+
+CMD ["./main"]

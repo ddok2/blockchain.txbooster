@@ -1,6 +1,5 @@
 version: '2'
 
-
 fabric:
   chaincodeInstall: false
   ordererID: orderer0.exchange.com
@@ -24,15 +23,6 @@ kafka:
   offsetOldest: true
   logOutput: true
 
-
-# deprecated
-#redis:
-#  ip: localhost
-#  port: 6379
-#  auth: true
-#  password: bigsize
-
-
 mongodb:
   ip: localhost
   port: 27017
@@ -43,3 +33,6 @@ batch:
   count: 50
   lingerMs: 1000
   maxBytesPerTx: 128
+
+queue:
+  count: 10

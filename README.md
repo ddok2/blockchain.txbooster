@@ -1,13 +1,13 @@
 # BLOCKCHAIN.TXBOOSTER
 
 TxBooster is a software component designed to improve the performance of a blockchain network, e.g. Hyperledger Fabric, in terms of transaction throughput.
-The current version of TxBooster is compatible with Hyperledger Fabric v1.4.
+The current version of TxBooster is compatible with Hyperledger Fabric v1.4.x
 
 ## Getting Started
 
 ### Prerequisites
 
-- Go (1.12.0 or greater)
+- Go (1.13.0 or greater)
 - Docker (17.06.2-ce or greater)
 - Docker-compose (1.14.0 or greater)
 

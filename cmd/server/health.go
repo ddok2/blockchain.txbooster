@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"blockchain.txbooster/db"
-	"blockchain.txbooster/queue"
 )
 
 var (
@@ -138,11 +137,11 @@ func CheckHealth() {
 					if flag {
 						logger.Info("Server restarted!!!")
 						flag = false
-						messageQueue = queue.NewMessageQueue()
-						txarr := MongoDB.Read()
-						for _, tx := range txarr {
-							messageQueue.SendMessage(tx)
-						}
+						// messageQueue = queue.NewMessageQueue()
+						// txarr := MongoDB.Read()
+						// for _, tx := range txarr {
+						// messageQueue.SendMessage(tx)
+						// }
 					}
 				}
 			}

@@ -24,12 +24,13 @@ const (
 	RegisterUser = "1"
 	TransferCoin = "2"
 	GetBalance   = "3"
+	Payment      = "4"
 )
 
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
-	messageQueue  *queue.MessageQueue
+	queueList     []*queue.MessageQueue
 	fSetup        *blockchain.FabricSetup
 )
 
@@ -38,11 +39,11 @@ type Response struct {
 	Message string `json:"message" example:"ERROR"`
 }
 
-func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
+func SetupRouter(f *blockchain.FabricSetup, q []*queue.MessageQueue) *gin.Engine {
 	logger = utils.NewLogger()
 
 	eventListener = utils.NewEventListener("result")
-	messageQueue = queue.NewMessageQueue()
+	queueList = q
 
 	fSetup = f
 
@@ -85,6 +86,7 @@ func SetupRouter(f *blockchain.FabricSetup) *gin.Engine {
 				tx.POST("/transactionlimit", transactionLimit)
 				tx.POST("/freezeaccount", freezeMemberAccount)
 				tx.POST("/recoverfrozenaccount", recoverFrozenMemberAccount)
+				tx.POST("/payment", payment)
 			}
 		}
 	}
@@ -297,7 +299,9 @@ func registerUser(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	messageQueue.SendMessage(tx)
+	// queueIndex := utils.SelectQueueIndex(args[3], len(queueList))
+	// queueList[queueIndex].SendMessage(tx)
+	queueList[len(queueList)-1].SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -374,7 +378,9 @@ func transferCoin(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	messageQueue.SendMessage(tx)
+	queueIndex := utils.SelectQueueIndex(args[5], len(queueList))
+	queueList[queueIndex].SendMessage(tx)
+	// messageQueue.SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -382,6 +388,83 @@ func transferCoin(c *gin.Context) {
 
 	msg := <-result
 	logger.Info("[transferCoin] - tx : ", tx, ", resp : ", msg)
+	if msg == "200" {
+		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
+		return
+	}
+
+	c.JSON(http.StatusInternalServerError,
+		gin.H{"status": http.StatusInternalServerError, "message": msg},
+	)
+}
+
+// @Summary Payment
+// @Description payment
+// @Tags transaction
+// @Accept x-www-form-urlencoded
+// @Produce json
+// @Param txID body string true "Transaction ID"
+// @Param senderWalletAddress body string true "Sender Wallet Address"
+// @Param senderBalance body string true "Sender Wallet Current Balance"
+// @Param receiverWalletAddress body string true "Receiver Wallet Address"
+// @Param receiverBalance body string true "Receiver Wallet Current Balance"
+// @Param amount body string true "Amount"
+// @Param fee body string true "Fee"
+// @Param txFlag body integer true "1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7: C2A, 8: C2C, 9:CashOut"
+// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Success 200 {object} Response "OK"
+// @Failure 400 {object} Response "Incorrect arguments. Expecting 4 arguments"
+// @Failure 421 {object} Response "Retrieve member error"
+// @Failure 422 {object} Response "Invalid argument"
+// @Failure 430 {object} Response "Sender account not found"
+// @Failure 431 {object} Response "Sender account frozen"
+// @Failure 432 {object} Response "Sender account insufficient balance"
+// @Failure 433 {object} Response "Receiver account not found"
+// @Failure 434 {object} Response "Receiver account frozen"
+// @Failure 440 {object} Response "One time transfer limit error"
+// @Failure 441 {object} Response "One day transfer limit error"
+// @Failure 442 {object} Response "Custom one time transfer limit error"
+// @Failure 443 {object} Response "Custom one day transfer limit error"
+// @Failure 444 {object} Response "Receiver wallet limit error"
+// @Failure 452 {object} Response "Duplicate transaction ID"
+// @Failure 460 {object} Response "Incorrect sender balance"
+// @Failure 461 {object} Response "Incorrect receiver balance"
+// @Failure 500 {object} Response "Internal server error"
+// @Router /transaction/payment [post]
+func payment(c *gin.Context) {
+	uuidStr := uuid.Must(uuid.NewUUID()).String()
+	args := []string{
+		uuidStr,
+		Payment,
+		c.PostForm("txID"),
+		c.PostForm("senderWalletAddress"),
+		c.PostForm("senderBalance"),
+		c.PostForm("receiverWalletAddress"),
+		c.PostForm("receiverBalance"),
+		c.PostForm("amount"),
+		c.PostForm("fee"),
+		c.PostForm("txFlag"),
+		c.PostForm("txTime"),
+		c.DefaultPostForm("feeToGo", "elmo"),
+	}
+	for _, arg := range args {
+		if arg == "" {
+			c.Status(http.StatusBadRequest)
+			return
+		}
+	}
+
+	tx := strings.Join(args, ",")
+
+	queueIndex := utils.SelectQueueIndex(args[5], len(queueList))
+	queueList[queueIndex].SendMessage(tx)
+	result := make(chan string)
+
+	eventListener.RegisterEvent(uuidStr, result)
+	defer eventListener.DeregisterEvent(uuidStr, result)
+
+	msg := <-result
+	logger.Info("[payment] - tx : ", tx, ", resp : ", msg)
 	if msg == "200" {
 		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
 		return
@@ -510,7 +593,8 @@ func getBalance(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	messageQueue.SendMessage(tx)
+	queueList[len(queueList)-1].SendMessage(tx)
+
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)

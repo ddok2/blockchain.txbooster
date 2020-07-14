@@ -2,12 +2,9 @@ package queue
 
 import (
 	"bytes"
-	"os"
-	"os/signal"
 	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"blockchain.txbooster/blockchain"
@@ -18,8 +15,10 @@ import (
 )
 
 const (
-	RegisterMember = "1"
-	TransferCoin   = "2"
+	RegisterMember           = "1"
+	TransferCoin             = "2"
+	BatchProcessChaincodeFnc = "batchProcess"
+	BatchPaymentChaincodeFnc = "batchPayment"
 )
 
 const (
@@ -30,6 +29,7 @@ const (
 
 type Consumer struct {
 	fSetup *blockchain.FabricSetup
+	queue  *MessageQueue
 
 	messageToFetch   int
 	noMessageToFetch int
@@ -63,20 +63,26 @@ func insertStringSlice(s, new []string, index int) []string {
 	return append(s[:index], append(new, s[index:]...)...)
 }
 
-func (c *Consumer) Initialize(f *blockchain.FabricSetup) error {
+func (c *Consumer) Initialize(
+	f *blockchain.FabricSetup,
+	l *utils.Logger,
+	conf *common.Config,
+	e *utils.EventListener,
+	queue *MessageQueue,
+) error {
 
-	logger = utils.NewLogger()
-	config = common.NewConfig()
-
+	// logger = utils.NewLogger()
+	logger = l
+	config = conf
+	eventListener = e
 	c.fSetup = f
 
-	//c.txKeyRegistry = model.NewTxKeyRegistry()
-	//c.txKeyRegistry.Initialize()
+	// c.txKeyRegistry = model.NewTxKeyRegistry()
+	// c.txKeyRegistry.Initialize()
 
 	c.msgCount = 0
+	c.queue = queue
 
-	eventListener = utils.NewEventListener("result")
-	mongoDB = db.NewMongoDB()
 	return nil
 }
 
@@ -85,14 +91,33 @@ func (c *Consumer) RunConsumer() {
 
 	batchMessageCount := 0
 	txBuffer := NewTxBuffer()
-	var ready chan bool
+	// var ready chan bool
 
 	logger.Info("RunConsumer")
 
-	go func() {
+	if c.queue.id == config.Queue.Count {
+		logger.Info("QueueID: ", c.queue.id, "- GoRoutine RUN")
+		go func() {
+			for {
+				if msg, err := c.queue.GetMessage(); err != nil {
+					time.Sleep(1 * time.Millisecond)
+				} else {
+					c.msgCount++
+					// logger.Info("Received messages", msg)
+					// logger.Info("ConsumeClaim goroutine id: ", getGID())
+					c.aggregateTransaction(&batchMessageCount, msg, txBuffer)
 
+				}
+
+				if c.checkSendTransaction(&batchMessageCount) {
+					c.sendTransaction(&batchMessageCount, txBuffer)
+					c.startTime = time.Now()
+				}
+			}
+		}()
+	} else {
 		for {
-			if msg, err := messageQueue.GetMessage(); err != nil {
+			if msg, err := c.queue.GetMessage(); err != nil {
 				time.Sleep(1 * time.Millisecond)
 			} else {
 				c.msgCount++
@@ -107,26 +132,26 @@ func (c *Consumer) RunConsumer() {
 				c.startTime = time.Now()
 			}
 		}
-	}()
+	}
 
-	go func() {
-		for {
-			if c.checkSendTransaction(&batchMessageCount) {
-				c.sendTransaction(&batchMessageCount, txBuffer)
-				c.startTime = time.Now()
-			}
-
-			time.Sleep(100 * time.Millisecond)
-		}
-	}()
-
-	<-ready // Await till the consumer has been set up
-
-	// trap SIGINT to trigger a shutdown.
-	sigterm := make(chan os.Signal, 1)
-	signal.Notify(sigterm, syscall.SIGINT, syscall.SIGTERM)
-
-	<-sigterm // Await a sigterm signal before safely closing the consumer
+	// go func() {
+	// 	for {
+	// 		if c.checkSendTransaction(&batchMessageCount) {
+	// 			c.sendTransaction(&batchMessageCount, txBuffer)
+	// 			c.startTime = time.Now()
+	// 		}
+	//
+	// 		time.Sleep(100 * time.Millisecond)
+	// 	}
+	// }()
+	//
+	// <-ready // Await till the consumer has been set up
+	//
+	// // trap SIGINT to trigger a shutdown.
+	// sigterm := make(chan os.Signal, 1)
+	// signal.Notify(sigterm, syscall.SIGINT, syscall.SIGTERM)
+	//
+	// <-sigterm // Await a sigterm signal before safely closing the consumer
 
 }
 
@@ -134,9 +159,8 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	if *batchMessageCount <= 0 {
 		return
 	}
-
 	logger.Info("sendTransaction")
-	logger.Info("batchMessageCount : ", *batchMessageCount)
+	logger.Info(" QueueID : ", c.queue.id, "batchMessageCount : ", *batchMessageCount)
 	logger.Info("txBuffer : ", txBuffer.txArray)
 
 	txBuffer.SetFirst(strconv.Itoa(*batchMessageCount))
@@ -148,27 +172,26 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 
 	func() {
 		txBuffer.Initialize(config.Batch.Count, config.Batch.MaxBytesPerTx)
-		//c.txKeyRegistry.Clear()
+		// c.txKeyRegistry.Clear()
 		c.msgCount = 0
 	}()
 
 	go func() {
-		results, err := c.fSetup.Invoke("batchProcess", tempTxArray)
-		// results, err := c.fSetup.Invoke("batch", tempTxArray)
+		var chaincodeFnc = BatchPaymentChaincodeFnc
+		if c.queue.GetId() == config.Queue.Count {
+			chaincodeFnc = BatchProcessChaincodeFnc
+		}
+
+		results, err := c.fSetup.Invoke(chaincodeFnc, tempTxArray)
 		if err != nil {
-			logger.Error("Invoke Error: ", err.Error())
-			return
+			logger.Error("Invoke Error: ", err.Error(), tempTxArray)
+			// return
 		}
 
 		for i, val := range results {
 			_ = i
-			// logger.Info("i: ", i, ", val[\"UUID\"] : ", val["uuid"], ", val[\"code\"] : ", val["code"])
 			eventListener.Emit(val["uuid"], val["code"])
-			//mongoDB.Delete(val["UUID"])
-
 		}
-		// elapsedTime := time.Since(startTime).Nanoseconds() / 1000000
-		// logger.Info("elapsedTime : ", elapsedTime)
 	}()
 }
 
@@ -177,7 +200,7 @@ func (c *Consumer) checkSendTransaction(batchMessageCount *int) bool {
 	c.elapsedTime = time.Since(c.startTime).Nanoseconds() / 1000000
 
 	if *batchMessageCount >= config.Batch.Count || c.elapsedTime >= config.Batch.LingerMs {
-		//logger.Info("checkSendTransaction: ", c.batchMessageCount, c.txBatchCount, c.elapsedTime, c.txLingerMs)
+		// logger.Info("checkSendTransaction: ", c.batchMessageCount, c.txBatchCount, c.elapsedTime, c.txLingerMs)
 		c.elapsedTime = 0
 		return true
 	}
@@ -187,38 +210,38 @@ func (c *Consumer) checkSendTransaction(batchMessageCount *int) bool {
 
 func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuffer *TxBuffer) {
 	txArr := strings.Split(tx, ",")
-	isDuplicate := false
+	//isDuplicate := false
 
-	//if txArr[1] == RegisterMember {
+	// if txArr[1] == RegisterMember {
 	//	isDuplicate = !c.txKeyRegistry.Set(txArr[RegisterWalletOffset], tx)
-	//} else if txArr[1] == TransferCoin {
+	// } else if txArr[1] == TransferCoin {
 	//	isDuplicate = !c.txKeyRegistry.Set(txArr[SenderWalletOffset], tx)
 	//	//log.info("isDuplicate1: " + isDuplicate + ", txArr[2]: " + txArr[2])
 	//	if !isDuplicate {
 	//		isDuplicate = !c.txKeyRegistry.Set(txArr[ReceiverWalletOffset], tx)
 	//		//log.info("isDuplicate2: " + isDuplicate + ", txArr[2]: " + txArr[2])
 	//	}
-	//}
+	// }
 
-	if isDuplicate {
-		logger.Info(txArr[2], " duplicated")
-		//if err := c.redisClient.Set(txArr[0], "400"); err != nil {
-		//	logger.Errorf(err.Error())
-		//	return
-		//}
+	//if isDuplicate {
+	//	logger.Info(txArr[2], " duplicated")
+	//	// if err := c.redisClient.Set(txArr[0], "400"); err != nil {
+	//	//	logger.Errorf(err.Error())
+	//	//	return
+	//	// }
+	//
+	//	// txProducer.runProducer(tx)
+	//} else {
+	*batchMessageCount++
+	// logger.Info("batchMessageCount : ", c.batchMessageCount)
+	// logger.Info("txArr : ", txArr)
 
-		//txProducer.runProducer(tx)
+	if *batchMessageCount == 1 {
+		txBuffer.Append(1, txArr...)
 	} else {
-		*batchMessageCount++
-		//logger.Info("batchMessageCount : ", c.batchMessageCount)
-		//logger.Info("txArr : ", txArr)
-
-		if *batchMessageCount == 1 {
-			txBuffer.Append(1, txArr...)
-		} else {
-			txBuffer.Append(0, txArr...)
-		}
-
-		//logger.Info("txArray : ", c.txArray)
+		txBuffer.Append(0, txArr...)
 	}
+
+	// logger.Info("txArray : ", c.txArray)
+	//}
 }

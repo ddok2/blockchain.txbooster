@@ -16,7 +16,10 @@
 # Dependency directories (remove the comment below to include it)
 # vendor/
 
+.env
+
 log
+logs
 *.log
 
 .idea
@@ -24,3 +27,7 @@ log
 # Build files
 *main_go
 main
+
+# .gitignore_global rules
+*~
+.DS_Store
