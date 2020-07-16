@@ -155,20 +155,35 @@ func (c *Consumer) RunConsumer() {
 
 }
 
+const (
+	TxStartIdx   = 1
+	TxIdOffset   = 1
+	TxArgsOffset = 2
+
+	RegisterMemberID   = "1"
+	TransferCoinID     = "2"
+	GetBalanceID       = "3"
+	PaymentID          = "4"
+	RegisterMemberArgs = 9
+	TransferCoinArgs   = 10
+	GetBalanceArgs     = 2
+	PaymentArgs        = 10
+)
+
 func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	if *batchMessageCount <= 0 {
 		return
 	}
 	logger.Info("sendTransaction")
 	logger.Info(" QueueID : ", c.queue.id, "batchMessageCount : ", *batchMessageCount)
-	logger.Info("txBuffer : ", txBuffer.txArray)
-
 	txBuffer.SetFirst(strconv.Itoa(*batchMessageCount))
+	logger.Info("txBuffer : ", txBuffer.txArray, "(", txBuffer.Length(), ")")
 
-	c.messageToFetch = 0
+	messageCount := *batchMessageCount
 	*batchMessageCount = 0
 
 	tempTxArray := txBuffer.ToCopy()
+	retry := false
 
 	func() {
 		txBuffer.Initialize(config.Batch.Count, config.Batch.MaxBytesPerTx)
@@ -177,20 +192,57 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	}()
 
 	go func() {
-		var chaincodeFnc = BatchPaymentChaincodeFnc
-		if c.queue.GetId() == config.Queue.Count {
-			chaincodeFnc = BatchProcessChaincodeFnc
-		}
+		//var chaincodeFnc = BatchPaymentChaincodeFnc
+		//if c.queue.GetId() == config.Queue.Count {
+		var chaincodeFnc = BatchProcessChaincodeFnc
+		//}
 
 		results, err := c.fSetup.Invoke(chaincodeFnc, tempTxArray)
 		if err != nil {
 			logger.Error("Invoke Error: ", err.Error(), tempTxArray)
-			// return
+			retry = true
 		}
 
-		for i, val := range results {
-			_ = i
-			eventListener.Emit(val["uuid"], val["code"])
+		if retry {
+			i := 0
+			txArgsCount := 0
+			idxArrayList := 0
+			idx := TxStartIdx
+
+			for idxArrayList < messageCount {
+				startIdx := idx
+				id := idx + TxIdOffset
+
+				switch tempTxArray[id] {
+				case RegisterMemberID:
+					txArgsCount = RegisterMemberArgs
+				case TransferCoinID:
+					txArgsCount = TransferCoinArgs
+				case GetBalanceID:
+					txArgsCount = GetBalanceArgs
+				}
+
+				idx += TxArgsOffset + txArgsCount
+				i = 0
+				tempTx := make([]string, TxArgsOffset+txArgsCount)
+
+				for startIdx < idx {
+					tempTx[i] = tempTxArray[startIdx]
+					startIdx++
+					i++
+				}
+
+				tx := strings.Join(tempTx, ",")
+				logger.Info("Retry tx: ", tx)
+				c.queue.SendMessage(tx)
+				idxArrayList++
+			}
+
+		} else {
+			for i, val := range results {
+				_ = i
+				eventListener.Emit(val["uuid"], val["code"])
+			}
 		}
 	}()
 }
