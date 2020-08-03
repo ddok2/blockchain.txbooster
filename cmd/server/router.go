@@ -378,9 +378,7 @@ func transferCoin(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	queueIndex := utils.SelectQueueIndex(args[5], len(queueList))
-	queueList[queueIndex].SendMessage(tx)
-	// messageQueue.SendMessage(tx)
+	queueList[len(queueList)-1].SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
