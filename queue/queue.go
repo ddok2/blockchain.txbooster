@@ -47,6 +47,12 @@ func (mq *MessageQueue) GetMessage() (string, error) {
 	}
 }
 
+func (mq *MessageQueue) GetSize() int {
+	mq.rwMutex.Lock()
+	defer mq.rwMutex.Unlock()
+	return mq.queue.Len()
+}
+
 func (mq *MessageQueue) Finalize() {
 	mq.rwMutex.Lock()
 	defer mq.rwMutex.Unlock()
