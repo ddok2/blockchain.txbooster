@@ -1,3 +1,10 @@
+/*
+ * Copyright 2020. NURI Telecom Co., Ltd. All Rights Reserved.
+ *
+ * - main.go
+ * - author: Sungyub NA <mailto: syna@nuritelecom.com>
+ */
+
 package main
 
 import (
@@ -20,7 +27,7 @@ import (
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
-	queueList     []*queue.MessageQueue
+	queueList     *queue.QueueList
 	config        *common.Config
 	Active        bool
 	MongoDB       *db.MongoDB
@@ -47,26 +54,10 @@ func initialize() error {
 	}
 
 	eventListener = utils.NewEventListener("result")
-
-	// initialize trade queue
-	queueCount := config.Queue.Count + 1
-	queueList = make([]*queue.MessageQueue, 0)
-	for i := 0; i < queueCount; i++ {
-		newQueue := new(queue.MessageQueue)
-		newQueue.Initialize()
-		newQueue.SetId(i)
-		queueList = append(queueList, newQueue)
-	}
+	// common.InitializeQueueList(queueList, config)
+	queueList = queue.InitializeQueueList(config)
 
 	Active = true
-
-	// server.CheckHealth()
-	//
-	// MongoDB = db.NewMongoDB()
-	//
-	// if !MongoDB.Connect() {
-	//	return fmt.Errorf("mongodb error")
-	// }
 
 	return nil
 }
@@ -123,7 +114,7 @@ func run() (*blockchain.FabricSetup, error) {
 	// }
 	// consumer.RunConsumer()
 
-	for _, q := range queueList {
+	for _, q := range queueList.Get() {
 		consumer := &queue.Consumer{}
 		if err := consumer.Initialize(
 			&fSetup,
