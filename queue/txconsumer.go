@@ -17,6 +17,7 @@ import (
 const (
 	RegisterMember           = "1"
 	TransferCoin             = "2"
+	Payment                  = "4"
 	BatchProcessChaincodeFnc = "batchProcess"
 	BatchPaymentChaincodeFnc = "batchPayment"
 )
@@ -96,7 +97,6 @@ func (c *Consumer) RunConsumer() {
 	logger.Info("RunConsumer")
 
 	if c.queue.id == config.Queue.Count {
-		logger.Info("QueueID: ", c.queue.id, "- GoRoutine RUN")
 		go func() {
 			for {
 				if msg, err := c.queue.GetMessage(); err != nil {
@@ -192,10 +192,10 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	}()
 
 	go func() {
-		//var chaincodeFnc = BatchPaymentChaincodeFnc
-		//if c.queue.GetId() == config.Queue.Count {
+		// var chaincodeFnc = BatchPaymentChaincodeFnc
+		// if c.queue.GetId() == config.Queue.Count {
 		var chaincodeFnc = BatchProcessChaincodeFnc
-		//}
+		// }
 
 		results, err := c.fSetup.Invoke(chaincodeFnc, tempTxArray)
 		if err != nil {
@@ -262,7 +262,7 @@ func (c *Consumer) checkSendTransaction(batchMessageCount *int) bool {
 
 func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuffer *TxBuffer) {
 	txArr := strings.Split(tx, ",")
-	//isDuplicate := false
+	// isDuplicate := false
 
 	// if txArr[1] == RegisterMember {
 	//	isDuplicate = !c.txKeyRegistry.Set(txArr[RegisterWalletOffset], tx)
@@ -275,7 +275,7 @@ func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuf
 	//	}
 	// }
 
-	//if isDuplicate {
+	// if isDuplicate {
 	//	logger.Info(txArr[2], " duplicated")
 	//	// if err := c.redisClient.Set(txArr[0], "400"); err != nil {
 	//	//	logger.Errorf(err.Error())
@@ -283,7 +283,7 @@ func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuf
 	//	// }
 	//
 	//	// txProducer.runProducer(tx)
-	//} else {
+	// } else {
 	*batchMessageCount++
 	// logger.Info("batchMessageCount : ", c.batchMessageCount)
 	// logger.Info("txArr : ", txArr)
@@ -295,5 +295,5 @@ func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuf
 	}
 
 	// logger.Info("txArray : ", c.txArray)
-	//}
+	// }
 }

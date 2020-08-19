@@ -32,11 +32,11 @@ const (
 var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
-	queueList     []*queue.MessageQueue
+	queueList     *queue.QueueList
 	fSetup        *blockchain.FabricSetup
 )
 
-func SetupRouter(f *blockchain.FabricSetup, q []*queue.MessageQueue) *gin.Engine {
+func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList) *gin.Engine {
 	logger = utils.NewLogger()
 
 	eventListener = utils.NewEventListener("result")
@@ -270,9 +270,8 @@ func registerUser(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	// queueIndex := utils.SelectQueueIndex(args[3], len(queueList))
-	// queueList[queueIndex].SendMessage(tx)
-	queueList[len(queueList)-1].SendMessage(tx)
+	// queueList[len(queueList)-1].SendMessage(tx)
+	queueList.SelectMessageQueue(args).SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -355,7 +354,8 @@ func transferCoin(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	queueList[len(queueList)-1].SendMessage(tx)
+	// queueList[len(queueList)-1].SendMessage(tx)
+	queueList.SelectMessageQueue(args).SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -437,8 +437,9 @@ func payment(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	queueIndex := utils.SelectQueueIndex(args[5], len(queueList))
-	queueList[queueIndex].SendMessage(tx)
+	// queueIndex := utils.SelectQueueIndex(args[5], len(queueList))
+	// queueList[queueIndex].SendMessage(tx)
+	queueList.SelectMessageQueue(args).SendMessage(tx)
 	result := make(chan string)
 
 	eventListener.RegisterEvent(uuidStr, result)
@@ -584,7 +585,8 @@ func getBalance(c *gin.Context) {
 
 	tx := strings.Join(args, ",")
 
-	queueList[len(queueList)-1].SendMessage(tx)
+	// queueList[len(queueList)-1].SendMessage(tx)
+	queueList.SelectMessageQueue(args).SendMessage(tx)
 
 	result := make(chan string)
 
@@ -719,7 +721,7 @@ func getQueueSize(c *gin.Context) {
 	res := common.ResponseQueueSize{}
 	res.Results = make([]common.QueueStatus, 0)
 
-	for _, mq := range queueList {
+	for _, mq := range queueList.Get() {
 		res.Results = append(res.Results, common.QueueStatus{
 			Id:   mq.GetId(),
 			Size: mq.GetSize(),
