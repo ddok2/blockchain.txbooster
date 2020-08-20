@@ -133,9 +133,9 @@ func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error
 	// }
 	// defer setup.event.Unregister(reg)
 
-	// target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
+	target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
-		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
+		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap}, target)
 	if err != nil {
 		return "11", err
 	}
