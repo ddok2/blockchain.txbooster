@@ -82,6 +82,8 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList) *gin.Engine {
 				tx.POST("/transfercoin", transferCoin)
 				tx.POST("/rollback", rollback)
 				tx.POST("/issuecoin", issueCoin)
+				tx.POST("/issuediscounttoken", issueDiscountToken)
+				tx.POST("/orderdiscounttoken", orderDiscountToken)
 				tx.POST("/transactionlimit", transactionLimit)
 				tx.POST("/freezeaccount", freezeMemberAccount)
 				tx.POST("/recoverfrozenaccount", recoverFrozenMemberAccount)
@@ -148,6 +150,92 @@ func issueCoin(c *gin.Context) {
 		res.Status = http.StatusOK
 		res.Message = "OK"
 		c.JSON(res.Status, res)
+		return
+	}
+	code, _ := strconv.Atoi(response)
+	c.JSON(code, gin.H{"status": response, "message": "error"})
+}
+
+func issueDiscountToken(c *gin.Context) {
+	args := []string{
+		c.PostForm("txID"),
+		c.PostForm("tokenID"),
+		c.PostForm("issuerID"),
+		c.PostForm("amount"),
+		c.PostForm("maturityDate"),
+		c.PostForm("discountRate"),
+		c.PostForm("dtWalletID"),
+		c.PostForm("txTime"),
+	}
+
+	for _, arg := range args { // check undefined argument
+		if arg == "" {
+			c.Status(http.StatusBadRequest)
+			return
+		}
+	}
+
+	tx := strings.Join(args, ",")
+
+	response, err := fSetup.SingleInvoke("issueDiscountToken", args)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusInternalServerError, gin.H{"status": response, "message": err.Error()})
+		return
+	}
+
+	logger.Info("tx : ", tx, "resp : ", response)
+
+	if response == "200" {
+		logger.Info("issueDiscountToken response : ", response)
+		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
+		return
+	}
+	code, _ := strconv.Atoi(response)
+	c.JSON(code, gin.H{"status": response, "message": "error"})
+}
+
+func orderDiscountToken(c *gin.Context) {
+	args := []string{
+		c.PostForm("txID"),
+		c.PostForm("buyerWalletAddress"),
+		c.PostForm("buyerBalance"),
+		c.PostForm("buyerDTWalletID"),
+		c.PostForm("buyerDTWalletBalance"),
+		c.PostForm("sellerWalletAddress"),
+		c.PostForm("sellerBalance"),
+		c.PostForm("sellerDTWalletID"),
+		c.PostForm("sellerDTWalletBalance"),
+		c.PostForm("tokenID"),
+		c.PostForm("amount"),
+		c.PostForm("discountRate"),
+		c.PostForm("fee"),
+		c.PostForm("paymentMethod"),
+		c.PostForm("price"),
+		c.PostForm("txTime"),
+	}
+
+	for _, arg := range args { // check undefined argument
+		if arg == "" {
+			c.Status(http.StatusBadRequest)
+			return
+		}
+	}
+
+	tx := strings.Join(args, ",")
+
+	response, err := fSetup.SingleInvoke("orderDiscountToken", args)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusInternalServerError, gin.H{"status": response, "message": err.Error()})
+		return
+	}
+
+	logger.Info("tx : ", tx, "resp : ", response)
+
+	if response == "200" {
+		logger.Info("orderDiscountToken response : ", response)
+		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
 		return
 	}
 	code, _ := strconv.Atoi(response)
