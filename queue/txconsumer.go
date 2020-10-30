@@ -103,8 +103,6 @@ func (c *Consumer) RunConsumer() {
 					time.Sleep(1 * time.Millisecond)
 				} else {
 					c.msgCount++
-					// logger.Info("Received messages", msg)
-					// logger.Info("ConsumeClaim goroutine id: ", getGID())
 					c.aggregateTransaction(&batchMessageCount, msg, txBuffer)
 
 				}
@@ -121,10 +119,7 @@ func (c *Consumer) RunConsumer() {
 				time.Sleep(1 * time.Millisecond)
 			} else {
 				c.msgCount++
-				// logger.Info("Received messages", msg)
-				// logger.Info("ConsumeClaim goroutine id: ", getGID())
 				c.aggregateTransaction(&batchMessageCount, msg, txBuffer)
-
 			}
 
 			if c.checkSendTransaction(&batchMessageCount) {
@@ -133,26 +128,6 @@ func (c *Consumer) RunConsumer() {
 			}
 		}
 	}
-
-	// go func() {
-	// 	for {
-	// 		if c.checkSendTransaction(&batchMessageCount) {
-	// 			c.sendTransaction(&batchMessageCount, txBuffer)
-	// 			c.startTime = time.Now()
-	// 		}
-	//
-	// 		time.Sleep(100 * time.Millisecond)
-	// 	}
-	// }()
-	//
-	// <-ready // Await till the consumer has been set up
-	//
-	// // trap SIGINT to trigger a shutdown.
-	// sigterm := make(chan os.Signal, 1)
-	// signal.Notify(sigterm, syscall.SIGINT, syscall.SIGTERM)
-	//
-	// <-sigterm // Await a sigterm signal before safely closing the consumer
-
 }
 
 const (
@@ -192,10 +167,10 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	}()
 
 	go func() {
-		// var chaincodeFnc = BatchPaymentChaincodeFnc
-		// if c.queue.GetId() == config.Queue.Count {
-		var chaincodeFnc = BatchProcessChaincodeFnc
-		// }
+		var chaincodeFnc = BatchPaymentChaincodeFnc
+		if c.queue.GetId() == config.Queue.Count {
+			chaincodeFnc = BatchProcessChaincodeFnc
+		}
 
 		results, err := c.fSetup.Invoke(chaincodeFnc, tempTxArray)
 		if err != nil {
@@ -203,7 +178,7 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 			retry = true
 		}
 
-		if retry {
+		if retry && chaincodeFnc == BatchProcessChaincodeFnc {
 			i := 0
 			txArgsCount := 0
 			idxArrayList := 0
@@ -252,7 +227,6 @@ func (c *Consumer) checkSendTransaction(batchMessageCount *int) bool {
 	c.elapsedTime = time.Since(c.startTime).Nanoseconds() / 1000000
 
 	if *batchMessageCount >= config.Batch.Count || c.elapsedTime >= config.Batch.LingerMs {
-		// logger.Info("checkSendTransaction: ", c.batchMessageCount, c.txBatchCount, c.elapsedTime, c.txLingerMs)
 		c.elapsedTime = 0
 		return true
 	}
@@ -262,38 +236,11 @@ func (c *Consumer) checkSendTransaction(batchMessageCount *int) bool {
 
 func (c *Consumer) aggregateTransaction(batchMessageCount *int, tx string, txBuffer *TxBuffer) {
 	txArr := strings.Split(tx, ",")
-	// isDuplicate := false
-
-	// if txArr[1] == RegisterMember {
-	//	isDuplicate = !c.txKeyRegistry.Set(txArr[RegisterWalletOffset], tx)
-	// } else if txArr[1] == TransferCoin {
-	//	isDuplicate = !c.txKeyRegistry.Set(txArr[SenderWalletOffset], tx)
-	//	//log.info("isDuplicate1: " + isDuplicate + ", txArr[2]: " + txArr[2])
-	//	if !isDuplicate {
-	//		isDuplicate = !c.txKeyRegistry.Set(txArr[ReceiverWalletOffset], tx)
-	//		//log.info("isDuplicate2: " + isDuplicate + ", txArr[2]: " + txArr[2])
-	//	}
-	// }
-
-	// if isDuplicate {
-	//	logger.Info(txArr[2], " duplicated")
-	//	// if err := c.redisClient.Set(txArr[0], "400"); err != nil {
-	//	//	logger.Errorf(err.Error())
-	//	//	return
-	//	// }
-	//
-	//	// txProducer.runProducer(tx)
-	// } else {
 	*batchMessageCount++
-	// logger.Info("batchMessageCount : ", c.batchMessageCount)
-	// logger.Info("txArr : ", txArr)
 
 	if *batchMessageCount == 1 {
 		txBuffer.Append(1, txArr...)
 	} else {
 		txBuffer.Append(0, txArr...)
 	}
-
-	// logger.Info("txArray : ", c.txArray)
-	// }
 }

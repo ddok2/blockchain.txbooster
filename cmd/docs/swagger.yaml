@@ -51,136 +51,6 @@ paths:
       summary: Get Active Queue Size
       tags:
       - queue
-  /transaction/freezeaccount:
-    post:
-      consumes:
-      - application/x-www-form-urlencoded
-      description: Freeze Member Account
-      parameters:
-      - description: Transaction ID
-        in: body
-        name: txID
-        required: true
-        schema:
-          type: string
-      - description: Target Wallet address
-        in: body
-        name: walletAddress
-        required: true
-        schema:
-          type: string
-      - description: Target Wallet balance
-        in: body
-        name: balance
-        required: true
-        schema:
-          type: string
-      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
-        in: query
-        name: txTime
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/common.Response'
-        "400":
-          description: Incorrect arguments. Expecting 4 arguments
-          schema:
-            $ref: '#/definitions/common.Response'
-        "421":
-          description: Retrieve member error
-          schema:
-            $ref: '#/definitions/common.Response'
-        "436":
-          description: Account not found
-          schema:
-            $ref: '#/definitions/common.Response'
-        "451":
-          description: Already frozen member
-          schema:
-            $ref: '#/definitions/common.Response'
-        "452":
-          description: Duplicate transaction ID
-          schema:
-            $ref: '#/definitions/common.Response'
-        "462":
-          description: Incorrect balance
-          schema:
-            $ref: '#/definitions/common.Response'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/common.Response'
-      summary: Freeze Member Account
-      tags:
-      - transaction
-  /transaction/getbalance:
-    get:
-      description: Get E-token balance which is stored in blockchain
-      parameters:
-      - description: Transaction ID
-        in: body
-        name: txID
-        required: true
-        schema:
-          type: string
-      - description: target wallet address
-        in: query
-        name: walletAddress
-        required: true
-        type: string
-      - description: target wallet balance
-        in: query
-        name: balance
-        required: true
-        type: string
-      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
-        in: query
-        name: txTime
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/common.Response'
-        "400":
-          description: Incorrect arguments. Expecting 2 arguments
-          schema:
-            $ref: '#/definitions/common.Response'
-        "421":
-          description: Retrieve error
-          schema:
-            $ref: '#/definitions/common.Response'
-        "422":
-          description: Invalid argument
-          schema:
-            $ref: '#/definitions/common.Response'
-        "436":
-          description: Account not found
-          schema:
-            $ref: '#/definitions/common.Response'
-        "452":
-          description: Duplicate transaction ID
-          schema:
-            $ref: '#/definitions/common.Response'
-        "462":
-          description: Incorrect balance
-          schema:
-            $ref: '#/definitions/common.Response'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/common.Response'
-      summary: Get Balance
-      tags:
-      - transaction
   /transaction/issuecoin:
     post:
       consumes:
@@ -389,11 +259,11 @@ paths:
       summary: Payment
       tags:
       - transaction
-  /transaction/recoverfrozenaccount:
+  /transaction/registercompany:
     post:
       consumes:
       - application/x-www-form-urlencoded
-      description: Recover Frozen Member
+      description: Registration of Exchange Company member
       parameters:
       - description: Transaction ID
         in: body
@@ -401,128 +271,53 @@ paths:
         required: true
         schema:
           type: string
-      - description: Target Wallet address
+      - description: DeX Member ID
+        in: body
+        name: memberId
+        required: true
+        schema:
+          type: string
+      - description: VS Code
+        in: body
+        name: vsCode
+        required: true
+        schema:
+          type: string
+      - description: Country Code
+        in: body
+        name: countryCode
+        required: true
+        schema:
+          type: string
+      - description: Currency Code
+        in: body
+        name: currencyCode
+        required: true
+        schema:
+          type: string
+      - description: Member Role
+        in: body
+        name: memberRole
+        required: true
+        schema:
+          type: string
+      - description: Wallet Address
         in: body
         name: walletAddress
         required: true
         schema:
           type: string
-      - description: Target Wallet balance
-        in: body
-        name: balance
-        required: true
-        schema:
-          type: string
-      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
-        in: query
-        name: txTime
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/common.Response'
-        "400":
-          description: Incorrect arguments. Expecting 4 arguments
-          schema:
-            $ref: '#/definitions/common.Response'
-        "421":
-          description: Retrieve member error
-          schema:
-            $ref: '#/definitions/common.Response'
-        "436":
-          description: Account not found
-          schema:
-            $ref: '#/definitions/common.Response'
-        "451":
-          description: Already frozen member
-          schema:
-            $ref: '#/definitions/common.Response'
-        "452":
-          description: Duplicate transaction ID
-          schema:
-            $ref: '#/definitions/common.Response'
-        "462":
-          description: Incorrect balance
-          schema:
-            $ref: '#/definitions/common.Response'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/common.Response'
-      summary: Recover Frozen Member
-      tags:
-      - transaction
-  /transaction/registercompany:
-    post:
-      consumes:
-      - application/x-www-form-urlencoded
-      description: Rollback
-      parameters:
-      - description: Transaction ID
-        in: body
-        name: txID
-        required: true
-        schema:
-          type: string
-      - description: Sender Wallet Address
-        in: body
-        name: senderWalletAddress
-        required: true
-        schema:
-          type: string
-      - description: Sender Wallet Current Balance
-        in: body
-        name: senderBalance
-        required: true
-        schema:
-          type: string
-      - description: Receiver Wallet Address
-        in: body
-        name: receiverWalletAddress
-        required: true
-        schema:
-          type: string
-      - description: Receiver Wallet Current Balance
-        in: body
-        name: receiverBalance
-        required: true
-        schema:
-          type: string
-      - description: Amount
-        in: body
-        name: amount
-        required: true
-        schema:
-          type: string
-      - description: Fee
-        in: body
-        name: fee
-        required: true
-        schema:
-          type: string
-      - description: Fee To Go(Admin Account/Wallet Address)
-        in: body
-        name: feeToGo
-        required: true
-        schema:
-          type: string
-      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
-          C2A, 8: C2C, 9:CashOut'
-        in: body
-        name: txFlag
-        required: true
-        schema:
-          type: integer
       - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
         in: body
         name: txTime
         required: true
         schema:
           type: string
+      - description: Member Level
+        in: body
+        name: memberLevel
+        schema:
+          type: string
       produces:
       - application/json
       responses:
@@ -531,14 +326,30 @@ paths:
           schema:
             $ref: '#/definitions/common.Response'
         "400":
-          description: Incorrect arguments. Expecting 10 arguments
+          description: Incorrect arguments. Expecting 7 arguments
+          schema:
+            $ref: '#/definitions/common.Response'
+        "420":
+          description: Already registered
+          schema:
+            $ref: '#/definitions/common.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/common.Response'
+        "422":
+          description: Invalid argument
+          schema:
+            $ref: '#/definitions/common.Response'
+        "452":
+          description: Duplicate transaction ID
           schema:
             $ref: '#/definitions/common.Response'
         "500":
           description: Internal server error
           schema:
             $ref: '#/definitions/common.Response'
-      summary: Rollback
+      summary: Register Company
       tags:
       - transaction
   /transaction/registeruser:
@@ -632,6 +443,91 @@ paths:
           schema:
             $ref: '#/definitions/common.Response'
       summary: Register User
+      tags:
+      - transaction
+  /transaction/rollback:
+    post:
+      consumes:
+      - application/x-www-form-urlencoded
+      description: Rollback
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: Sender Wallet Address
+        in: body
+        name: senderWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Sender Wallet Current Balance
+        in: body
+        name: senderBalance
+        required: true
+        schema:
+          type: string
+      - description: Receiver Wallet Address
+        in: body
+        name: receiverWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Receiver Wallet Current Balance
+        in: body
+        name: receiverBalance
+        required: true
+        schema:
+          type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: Fee
+        in: body
+        name: fee
+        required: true
+        schema:
+          type: string
+      - description: Fee To Go(Admin Account/Wallet Address)
+        in: body
+        name: feeToGo
+        required: true
+        schema:
+          type: string
+      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
+          C2A, 8: C2C, 9:CashOut'
+        in: body
+        name: txFlag
+        required: true
+        schema:
+          type: integer
+      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+        in: body
+        name: txTime
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/common.Response'
+        "400":
+          description: Incorrect arguments. Expecting 10 arguments
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Rollback
       tags:
       - transaction
   /transaction/transfercoin:

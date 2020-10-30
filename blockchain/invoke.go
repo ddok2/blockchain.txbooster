@@ -3,6 +3,7 @@ package blockchain
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	_ "log"
 	"runtime"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
+	"github.com/hyperledger/fabric-sdk-go/pkg/common/errors/status"
 )
 
 func CCTxArgs(args []string) [][]byte {
@@ -37,17 +39,6 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 
 	eventID := args[1]
 
-	// Add data that will be visible in the proposal, like a description of the invoke request
-	transientDataMap := make(map[string][]byte)
-	transientDataMap["result"] = []byte("Transient data in invoke")
-
-	// regblkevt, blkevent, err := setup.event.RegisterBlockEvent()
-	// if err != nil {
-	//	return "", err
-	// }
-	//
-	// defer setup.event.Unregister(regblkevt)
-
 	reg, notifier, err := setup.event.RegisterChaincodeEvent(setup.ChainCodeID, eventID)
 	if err != nil {
 		logger.Info("eventID: ", eventID, "Error: ", err.Error())
@@ -55,9 +46,8 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	}
 	defer setup.event.Unregister(reg)
 
-	// target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
 	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
-		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap})
+		Fcn: fcn, Args: CCTxArgs(args)})
 
 	c := make(map[string][]map[string]string)
 
@@ -82,89 +72,32 @@ func (setup *FabricSetup) Invoke(fcn string, args []string) ([]map[string]string
 	}
 
 	select {
-	// case evt, ok := <-blkevent:
-	//	if ok {
-	//		logger.Info("evt.Block : ", evt.Block.String())
-	//	} else {
-	//		logger.Info("Error")
-	//	}
-	//	logger.Infof("Block Event : %v\n", evt)
 	case ccEvent := <-notifier:
 		_ = ccEvent
-		// logger.Infof("Received CC event: %v\n", ccEvent)
 	case <-time.After(time.Second * 20):
 		return nil, fmt.Errorf("did NOT receive CC event for eventId(%s)", eventID)
 	}
 
-	// display response
-	// for (ProposalResponse pres : responses) {
-	//	String stringResponse = new String(pres.getChaincodeActionResponsePayload());
-	//	JSONObject jsonObj = new JSONObject(stringResponse);
-	//	JSONArray jsonArr = (JSONArray) jsonObj.get("results");
-	//	for(int i = 0; i < jsonArr.length(); ++i) {
-	//		log.info("status: " + jsonArr.getString(i));
-	//	}
-	// }
-
-	// logger.Info("response: ", response)
-
 	return results, nil
-
 }
 
 func (setup *FabricSetup) SingleInvoke(fcn string, args []string) (string, error) {
 	logger.Info("Invoke function start...")
 	logger.Info("Invoke goroutine id: ", GetGID())
 
-	// Add data that will be visible in the proposal, like a description of the invoke request
-	transientDataMap := make(map[string][]byte)
-	transientDataMap["result"] = []byte("Transient data in invoke")
-
-	// regblkevt, blkevent, err := setup.event.RegisterBlockEvent()
-	// if err != nil {
-	//	return "", err
-	// }
-	//
-	// defer setup.event.Unregister(regblkevt)
-
-	// reg, notifier, err := setup.event.RegisterChaincodeEvent(setup.ChainCodeID, eventID)
-	// if err != nil {
-	//	return nil, err
-	// }
-	// defer setup.event.Unregister(reg)
-
-	target := channel.WithTargetEndpoints("peer0.nuriorg.exchange.com")
-	response, err := setup.client.Execute(channel.Request{ChaincodeID: setup.ChainCodeID,
-		Fcn: fcn, Args: CCTxArgs(args), TransientMap: transientDataMap}, target)
+	response, err := setup.client.Execute(
+		channel.Request{
+			ChaincodeID: setup.ChainCodeID,
+			Fcn:         fcn, Args: CCTxArgs(args),
+		},
+	)
 	if err != nil {
-		return "11", err
-	}
-
-	c := make(map[string]string)
-	_ = json.Unmarshal(response.Payload, &c)
-	results, ok := c["results"]
-	if !ok {
-		if response.ChaincodeStatus == 200 {
-			return "OK", nil
+		errStatus, isFabricErr := status.FromError(err)
+		if !isFabricErr {
+			return "", err
 		}
-		return "500", fmt.Errorf("result error")
+		return "", errors.New(errStatus.Message)
 	}
 
-	// select {
-	// //case evt, ok := <-blkevent:
-	// //	if ok {
-	// //		logger.Info("evt.Block : ", evt.Block.String())
-	// //	} else {
-	// //		logger.Info("Error")
-	// //	}
-	// //	logger.Infof("Block Event : %v\n", evt)
-	// case ccEvent := <-notifier:
-	//	_ = ccEvent
-	//	//logger.Infof("Received CC event: %v\n", ccEvent)
-	// case <-time.After(time.Second * 20):
-	//	return nil, fmt.Errorf("did NOT receive CC event for eventId(%s)", eventID)
-	// }
-
-	return results, nil
-
+	return string(response.Payload), nil
 }

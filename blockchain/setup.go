@@ -11,7 +11,7 @@ import (
 	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
 	packager "github.com/hyperledger/fabric-sdk-go/pkg/fab/ccpackager/gopackager"
 	"github.com/hyperledger/fabric-sdk-go/pkg/fabsdk"
-	"github.com/hyperledger/fabric-sdk-go/third_party/github.com/hyperledger/fabric/common/cauthdsl"
+	"github.com/hyperledger/fabric-sdk-go/third_party/github.com/hyperledger/fabric/common/policydsl"
 	"github.com/pkg/errors"
 )
 
@@ -117,7 +117,7 @@ func (setup *FabricSetup) InstallAndInstantiateCC() error {
 	logger.Info("Chaincode installed")
 
 	// Set up chaincode policy
-	ccPolicy := cauthdsl.SignedByAnyMember([]string{"Org1MSP"})
+	ccPolicy := policydsl.SignedByAnyMember([]string{"Org1MSP"})
 
 	resp, err := setup.admin.InstantiateCC(setup.ChannelID,
 		resmgmt.InstantiateCCRequest{Name: setup.ChainCodeID, Path: setup.ChainCodeGoPath, Version: "0", Args: [][]byte{[]byte("init")}, Policy: ccPolicy})
