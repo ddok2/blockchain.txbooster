@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -17,7 +18,6 @@ import (
 	"github.com/gin-contrib/gzip"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/shopspring/decimal"
 	ginSwagger "github.com/swaggo/gin-swagger"
 	"github.com/swaggo/gin-swagger/swaggerFiles"
 )
@@ -76,7 +76,6 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList) *gin.Engine {
 
 			tx := v1.Group("/transaction")
 			{
-				tx.GET("/getbalance", getBalance)
 				tx.POST("/registercompany", registerCompany)
 				tx.POST("/registeruser", registerUser)
 				tx.POST("/transfercoin", transferCoin)
@@ -84,9 +83,6 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList) *gin.Engine {
 				tx.POST("/issuecoin", issueCoin)
 				tx.POST("/issuediscounttoken", issueDiscountToken)
 				tx.POST("/orderdiscounttoken", orderDiscountToken)
-				tx.POST("/transactionlimit", transactionLimit)
-				tx.POST("/freezeaccount", freezeMemberAccount)
-				tx.POST("/recoverfrozenaccount", recoverFrozenMemberAccount)
 				tx.POST("/payment", payment)
 			}
 		}
@@ -122,38 +118,43 @@ func issueCoin(c *gin.Context) {
 		c.PostForm("balance"),
 		c.PostForm("txTime"),
 	}
-	res := common.Response{}
+	res := map[string]interface{}{
+		"status":  200,
+		"message": "",
+	}
+
 	for _, arg := range args { // check undefined argument
 		if arg == "" {
-			res.Status = http.StatusBadRequest
-			res.Message = "Incorrect arguments. Expecting 4 arguments"
-			c.JSON(res.Status, res)
+			res["status"] = http.StatusBadRequest
+			res["message"] = "Incorrect arguments. Expecting 5 arguments"
+			c.JSON(res["status"].(int), res)
 			return
 		}
 	}
 
-	tx := strings.Join(args, ",")
-
 	response, err := fSetup.SingleInvoke("issueCoin", args)
 	if err != nil {
 		logger.Error(err.Error())
-		res.Status = http.StatusInternalServerError
-		res.Message = err.Error()
-		c.JSON(res.Status, res)
+		res["status"] = http.StatusInternalServerError
+		res["message"] = err.Error()
+		c.JSON(res["status"].(int), res)
 		return
 	}
 
-	logger.Info("tx : ", tx, "resp : ", response)
+	logger.Infof("tx: %v, resp: %+v", args, response)
 
-	if response == "200" {
-		logger.Info("issueCoin response : ", response)
-		res.Status = http.StatusOK
-		res.Message = "OK"
-		c.JSON(res.Status, res)
-		return
+	resJson := &gin.H{}
+	if response != "" {
+		err = json.Unmarshal([]byte(response), resJson)
+		if err != nil {
+			logger.Error(err.Error())
+			res["status"] = http.StatusInternalServerError
+			res["message"] = err.Error()
+			c.JSON(res["status"].(int), res)
+			return
+		}
 	}
-	code, _ := strconv.Atoi(response)
-	c.JSON(code, gin.H{"status": response, "message": "error"})
+	c.JSON(http.StatusOK, resJson)
 }
 
 func issueDiscountToken(c *gin.Context) {
@@ -242,49 +243,6 @@ func orderDiscountToken(c *gin.Context) {
 	c.JSON(code, gin.H{"status": response, "message": "error"})
 }
 
-func transactionLimit(c *gin.Context) {
-
-	c.Request.ParseForm()
-
-	tx := c.Request.PostForm["txID"][0] + "," + c.Request.PostForm["level"][0] + "," + c.Request.PostForm["oneTimeTransferLimit"][0] + "," +
-		c.Request.PostForm["oneTimeWithdrawLimit"][0] + "," +
-		c.Request.PostForm["oneDayTransferLimit"][0] + "," + c.Request.PostForm["oneDayWithdrawLimit"][0]
-
-	logger.Info("tx : ", tx)
-
-	isSuccess := true
-
-	var args []string
-
-	args = append(args, c.PostForm("txID"))
-	args = append(args, c.PostForm("level"))
-	args = append(args, c.PostForm("oneTimeTransferLimit"))
-	args = append(args, c.PostForm("oneTimeWithdrawLimit"))
-	args = append(args, c.PostForm("oneDayTransferLimit"))
-	args = append(args, c.PostForm("oneDayWithdrawLimit"))
-
-	response, err := fSetup.SingleInvoke("setTransactionLimit", args)
-	if err != nil {
-		fmt.Printf("Unable to invoke on the chaincode: %v\n", err)
-		isSuccess = false
-	} else {
-		fmt.Printf("Response from the invoke: %s\n", response)
-	}
-
-	if response != "200" {
-		isSuccess = false
-	}
-
-	logger.Info("transactionLimit response : ", response)
-
-	if isSuccess {
-		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
-	} else {
-		code, _ := strconv.Atoi(response)
-		c.JSON(code, gin.H{"status": response, "message": "ERROR"})
-	}
-}
-
 // @Summary Register Company
 // @Description Registration of Exchange Company member
 // @Tags transaction
@@ -308,16 +266,17 @@ func transactionLimit(c *gin.Context) {
 // @Failure 500 {object} common.Response "Internal server error"
 // @Router /transaction/registercompany [post]
 func registerCompany(c *gin.Context) {
+	res := gin.H{
+		"status": http.StatusOK,
+	}
 	args := []string{
-		c.PostForm("txID"),
 		c.PostForm("memberId"),
-		c.PostForm("vsCode"),
-		c.PostForm("countryCode"),
-		c.PostForm("currencyCode"),
-		c.PostForm("memberRole"),
 		c.PostForm("walletAddress"),
-		c.PostForm("txTime"),
-		c.DefaultPostForm("memberLevel", "NoLimit"),
+		"0",
+		"0",
+		"0",
+		" ",
+		"0",
 	}
 	for _, arg := range args {
 		if arg == "" {
@@ -326,25 +285,27 @@ func registerCompany(c *gin.Context) {
 		}
 	}
 
-	tx := strings.Join(args, ",")
-
-	response, err := fSetup.SingleInvoke("registerMember", args)
+	response, err := fSetup.SingleInvoke("createWallet", args)
 	if err != nil {
 		logger.Error("[registerCompany] - " + err.Error())
-		c.JSON(http.StatusInternalServerError,
-			gin.H{"status": http.StatusInternalServerError, "message": err.Error()})
+		res["status"] = http.StatusInternalServerError
+		res["message"] = err.Error()
+		c.JSON(res["status"].(int), res)
 		return
 	}
 
-	logger.Info("[registerCompany] - tx : ", tx, ", resp : ", response)
-
-	if response == "201" {
-		c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "OK"})
-		return
+	resJson := make(map[string]interface{})
+	if response != "" {
+		err = json.Unmarshal([]byte(response), &resJson)
+		if err != nil {
+			logger.Error("[registerCompany] - " + err.Error())
+			res["status"] = http.StatusInternalServerError
+			res["message"] = err.Error()
+			c.JSON(res["status"].(int), res)
+			return
+		}
 	}
-
-	code, _ := strconv.Atoi(response)
-	c.JSON(code, gin.H{"status": response, "message": "ERROR"})
+	c.JSON(res["status"].(int), resJson)
 }
 
 // @Summary Register User
@@ -604,18 +565,15 @@ func payment(c *gin.Context) {
 // @Success 200 {object} common.Response "OK"
 // @Failure 400 {object} common.Response "Incorrect arguments. Expecting 10 arguments"
 // @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/registercompany [post]
+// @Router /transaction/rollback [post]
 func rollback(c *gin.Context) {
 	res := common.Response{
-		Status:  http.StatusOK,
-		Message: "OK",
+		Status: http.StatusOK,
 	}
 	args := []string{
 		c.PostForm("txID"),
 		c.PostForm("senderWalletAddress"),
-		c.PostForm("senderBalance"),
 		c.PostForm("receiverWalletAddress"),
-		c.PostForm("receiverBalance"),
 		c.PostForm("amount"),
 		c.PostForm("fee"),
 		c.PostForm("txFlag"),
@@ -625,220 +583,43 @@ func rollback(c *gin.Context) {
 	for _, arg := range args {
 		if arg == "" {
 			res.Status = http.StatusBadRequest
-			res.Message = "Incorrect arguments. Expecting " +
-				strconv.Itoa(len(args)) + " arguments"
+			res.Message =
+				fmt.Sprintf(
+					"Incorrect arguments. Expecting %d aruguments.", len(args))
 			c.JSON(res.Status, res.Message)
 			return
 		}
 	}
-	tx := strings.Join(args, ",")
 
-	senderBalance, err := decimal.NewFromString(args[2])
+	response, err := fSetup.SingleInvoke("rollback", args)
 	if err != nil {
-		handleRollbackError(c, tx, err, res)
-		return
-	}
-	receiverBalance, err := decimal.NewFromString(args[4])
-	if err != nil {
-		handleRollbackError(c, tx, err, res)
-		return
-	}
-	amount, err := decimal.NewFromString(args[5])
-	if err != nil {
-		handleRollbackError(c, tx, err, res)
-		return
-	}
-	fee, err := decimal.NewFromString(args[6])
-	if err != nil {
-		handleRollbackError(c, tx, err, res)
+		logger.Error(err.Error())
+		res.Status = http.StatusInternalServerError
+		res.Message = err.Error()
+		c.JSON(res.Status, res)
 		return
 	}
 
-	senderBalance = senderBalance.Sub(amount.Add(fee))
-	receiverBalance = receiverBalance.Add(amount)
+	logger.Infof("tx: %v, resp: %+v", args, response)
 
-	args[2] = senderBalance.String()
-	args[4] = receiverBalance.String()
-
-	_, err = fSetup.SingleInvoke("rollback", args)
-	if err != nil {
-		handleRollbackError(c, tx, err, res)
-		return
-	}
-	logger.Info("[rollback] - tx :" + tx + ", resp : 200 OK")
-	c.JSON(res.Status, res)
-}
-
-func handleRollbackError(c *gin.Context, tx string, err error, res common.Response) {
-	logger.Error("[rollback] - tx :" + tx + ", resp : " + err.Error())
-	res.Status = http.StatusInternalServerError
-	res.Message = err.Error()
-	c.JSON(res.Status, res)
-}
-
-// @Summary Get Balance
-// @Description Get E-token balance which is stored in blockchain
-// @Tags transaction
-// @Produce  json
-// @Param txID body string true "Transaction ID"
-// @Param walletAddress query string true "target wallet address"
-// @Param balance query string true "target wallet balance"
-// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
-// @Success 200 {object} common.Response "OK"
-// @Failure 400 {object} common.Response "Incorrect arguments. Expecting 2 arguments"
-// @Failure 421 {object} common.Response "Retrieve error"
-// @Failure 422 {object} common.Response "Invalid argument"
-// @Failure 436 {object} common.Response "Account not found"
-// @Failure 452 {object} common.Response "Duplicate transaction ID"
-// @Failure 462 {object} common.Response "Incorrect balance"
-// @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/getbalance [get]
-func getBalance(c *gin.Context) {
-	uuidStr := uuid.Must(uuid.NewUUID()).String()
-	args := []string{
-		uuidStr,
-		GetBalance,
-		c.Query("walletAddress"),
-		c.Query("balance"),
-	}
-	res := common.Response{
-		Status: http.StatusOK,
-	}
-	for _, arg := range args {
-		if arg == "" {
-			res.Status = http.StatusBadRequest
-			res.Message = "Incorrect arguments. Expecting 2 arguments"
+	resJson := &gin.H{}
+	if response != "" {
+		err = json.Unmarshal([]byte(response), resJson)
+		if err != nil {
+			logger.Error(err.Error())
+			res.Status = http.StatusInternalServerError
+			res.Message = err.Error()
 			c.JSON(res.Status, res)
 			return
 		}
 	}
-
-	tx := strings.Join(args, ",")
-
-	// queueList[len(queueList)-1].SendMessage(tx)
-	queueList.SelectMessageQueue(args).SendMessage(tx)
-
-	result := make(chan string)
-
-	eventListener.RegisterEvent(uuidStr, result)
-	defer eventListener.DeregisterEvent(uuidStr, result)
-
-	msg := <-result
-	logger.Info("[getBalance] - tx : ", tx, ", resp : ", msg)
-
-	if msg == args[3] {
-		res.Message = args[3]
-		c.JSON(res.Status, res)
-		return
-	}
-	c.JSON(http.StatusInternalServerError,
-		gin.H{"status": msg, "message": http.StatusInternalServerError},
-	)
+	c.JSON(res.Status, res)
+	return
 }
 
 func test(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "test"})
-}
-
-// @Summary Freeze Member Account
-// @Description Freeze Member Account
-// @Tags transaction
-// @Accept x-www-form-urlencoded
-// @Produce  json
-// @Param txID body string true "Transaction ID"
-// @Param walletAddress body string true "Target Wallet address"
-// @Param balance body string true "Target Wallet balance"
-// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
-// @Success 200 {object} common.Response "OK"
-// @Failure 400 {object} common.Response "Incorrect arguments. Expecting 4 arguments"
-// @Failure 421 {object} common.Response "Retrieve member error"
-// @Failure 436 {object} common.Response "Account not found"
-// @Failure 451 {object} common.Response "Already frozen member"
-// @Failure 452 {object} common.Response "Duplicate transaction ID"
-// @Failure 462 {object} common.Response "Incorrect balance"
-// @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/freezeaccount [post]
-func freezeMemberAccount(c *gin.Context) {
-	res := common.Response{
-		Status:  http.StatusOK,
-		Message: "OK",
-	}
-	args := []string{
-		c.PostForm("txID"),
-		c.PostForm("walletAddress"),
-		c.PostForm("balance"),
-		c.PostForm("txTime"),
-	}
-	for _, arg := range args {
-		if arg == "" {
-			c.Status(http.StatusBadRequest)
-			return
-		}
-	}
-
-	response, err := fSetup.SingleInvoke("freezeMemberAccount", args)
-	if err != nil {
-		res.Status = http.StatusInternalServerError
-		res.Message = err.Error()
-	}
-
-	if response != "200" {
-		res.Status = http.StatusInternalServerError
-		res.Message = response
-	}
-
-	c.JSON(res.Status, res)
-}
-
-// @Summary Recover Frozen Member
-// @Description Recover Frozen Member
-// @Tags transaction
-// @Accept x-www-form-urlencoded
-// @Produce  json
-// @Param txID body string true "Transaction ID"
-// @Param walletAddress body string true "Target Wallet address"
-// @Param balance body string true "Target Wallet balance"
-// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
-// @Success 200 {object} common.Response "OK"
-// @Failure 400 {object} common.Response "Incorrect arguments. Expecting 4 arguments"
-// @Failure 421 {object} common.Response "Retrieve member error"
-// @Failure 436 {object} common.Response "Account not found"
-// @Failure 451 {object} common.Response "Already frozen member"
-// @Failure 452 {object} common.Response "Duplicate transaction ID"
-// @Failure 462 {object} common.Response "Incorrect balance"
-// @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/recoverfrozenaccount [post]
-func recoverFrozenMemberAccount(c *gin.Context) {
-	res := common.Response{
-		Status:  http.StatusOK,
-		Message: "OK",
-	}
-
-	args := []string{
-		c.PostForm("txID"),
-		c.PostForm("walletAddress"),
-		c.PostForm("balance"),
-		c.PostForm("txTime"),
-	}
-	for _, arg := range args {
-		if arg == "" {
-			res.Status = http.StatusBadRequest
-			res.Message = "Incorrect arguments. Expecting 4 arguments"
-			c.JSON(res.Status, res)
-			return
-		}
-	}
-
-	response, err := fSetup.SingleInvoke("recoverFrozenMemberAccount", args)
-	if err != nil {
-		res.Status = http.StatusInternalServerError
-		res.Message = err.Error()
-	}
-	if response != "200" {
-		res.Status = http.StatusInternalServerError
-		res.Message = response
-	}
-	c.JSON(res.Status, res)
+	return
 }
 
 // @Summary Get Active Queue Size
