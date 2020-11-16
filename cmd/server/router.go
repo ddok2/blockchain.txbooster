@@ -554,9 +554,7 @@ func payment(c *gin.Context) {
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param senderWalletAddress body string true "Sender Wallet Address"
-// @Param senderBalance body string true "Sender Wallet Current Balance"
 // @Param receiverWalletAddress body string true "Receiver Wallet Address"
-// @Param receiverBalance body string true "Receiver Wallet Current Balance"
 // @Param amount body string true "Amount"
 // @Param fee body string true "Fee"
 // @Param feeToGo body string true "Fee To Go(Admin Account/Wallet Address)"

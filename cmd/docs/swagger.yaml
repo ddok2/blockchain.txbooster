@@ -463,21 +463,9 @@ paths:
         required: true
         schema:
           type: string
-      - description: Sender Wallet Current Balance
-        in: body
-        name: senderBalance
-        required: true
-        schema:
-          type: string
       - description: Receiver Wallet Address
         in: body
         name: receiverWalletAddress
-        required: true
-        schema:
-          type: string
-      - description: Receiver Wallet Current Balance
-        in: body
-        name: receiverBalance
         required: true
         schema:
           type: string

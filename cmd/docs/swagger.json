@@ -663,26 +663,8 @@
                         }
                     },
                     {
-                        "description": "Sender Wallet Current Balance",
-                        "name": "senderBalance",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
                         "description": "Receiver Wallet Address",
                         "name": "receiverWalletAddress",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Receiver Wallet Current Balance",
-                        "name": "receiverBalance",
                         "in": "body",
                         "required": true,
                         "schema": {
