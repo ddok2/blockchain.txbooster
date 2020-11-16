@@ -168,8 +168,9 @@ paths:
         required: true
         schema:
           type: string
-      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
-          C2A, 8: C2C, 9:CashOut'
+      - description: '1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes,
+          5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C,
+          9:CashOut'
         in: body
         name: txFlag
         required: true
@@ -487,8 +488,9 @@ paths:
         required: true
         schema:
           type: string
-      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
-          C2A, 8: C2C, 9:CashOut'
+      - description: '1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes,
+          5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C,
+          9:CashOut'
         in: body
         name: txFlag
         required: true
@@ -566,8 +568,9 @@ paths:
         required: true
         schema:
           type: string
-      - description: '1 : P2P, 2: E2A, 3: E2E, 4: E-Charge, 5: RollBack, 6: A2C, 7:
-          C2A, 8: C2C, 9:CashOut'
+      - description: '1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes,
+          5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C,
+          9:CashOut'
         in: body
         name: txFlag
         required: true
