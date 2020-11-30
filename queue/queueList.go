@@ -13,8 +13,11 @@ import (
 	"blockchain.txbooster/cmd/common"
 )
 
-const adminWalletAddress = "elmo"
-const discardedWalletAddress = "trash"
+var (
+	adminWalletAddress     = "elmo"
+	discardedWalletAddress = "trash"
+	c                      *common.Config
+)
 
 type QueueList struct {
 	list []*MessageQueue
@@ -24,10 +27,16 @@ type QueueList struct {
 func InitializeQueueList(config *common.Config) *QueueList {
 	queueList := new(QueueList)
 	queueList.initializeQueueList(config)
+	c = config
 	return queueList
 }
 
 func (q *QueueList) SelectMessageQueue(txList []string) *MessageQueue {
+	if c != nil && c.Dex.AdminWalletId != "" {
+		adminWalletAddress = c.Dex.AdminWalletId
+		discardedWalletAddress = c.Dex.TrashWalletId
+	}
+
 	switch txList[1] {
 	case RegisterMember:
 		return q.list[getRegisterQueueId(q.list)]

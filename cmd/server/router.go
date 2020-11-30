@@ -34,10 +34,12 @@ var (
 	eventListener *utils.EventListener
 	queueList     *queue.QueueList
 	fSetup        *blockchain.FabricSetup
+	config        *common.Config
 )
 
-func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList) *gin.Engine {
+func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config) *gin.Engine {
 	logger = utils.NewLogger()
+	config = c
 
 	eventListener = utils.NewEventListener("result")
 	queueList = q
@@ -85,6 +87,9 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList) *gin.Engine {
 				tx.POST("/orderdiscounttoken", orderDiscountToken)
 				tx.POST("/payment", payment)
 			}
+
+			v1.POST("/ping", ping)
+			v1.GET("/pong", pong)
 		}
 	}
 	r.HEAD("/", test)
@@ -416,6 +421,10 @@ func registerUser(c *gin.Context) {
 // @Router /transaction/transfercoin [post]
 func transferCoin(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
+	adminWalletId := config.Dex.AdminWalletId
+	if adminWalletId == "" {
+		adminWalletId = "elmo"
+	}
 	args := []string{
 		uuidStr,
 		TransferCoin,
@@ -428,7 +437,7 @@ func transferCoin(c *gin.Context) {
 		c.PostForm("fee"),
 		c.PostForm("txFlag"),
 		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", "elmo"),
+		c.DefaultPostForm("feeToGo", adminWalletId),
 	}
 	res := common.Response{
 		Status:  http.StatusOK,
@@ -499,6 +508,10 @@ func transferCoin(c *gin.Context) {
 // @Router /transaction/payment [post]
 func payment(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
+	adminWalletId := config.Dex.AdminWalletId
+	if adminWalletId == "" {
+		adminWalletId = "elmo"
+	}
 	args := []string{
 		uuidStr,
 		Payment,
@@ -511,7 +524,7 @@ func payment(c *gin.Context) {
 		c.PostForm("fee"),
 		c.PostForm("txFlag"),
 		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", "elmo"),
+		c.DefaultPostForm("feeToGo", adminWalletId),
 	}
 	res := common.Response{
 		Status:  http.StatusOK,
@@ -568,6 +581,10 @@ func rollback(c *gin.Context) {
 	res := common.Response{
 		Status: http.StatusOK,
 	}
+	adminWalletId := config.Dex.AdminWalletId
+	if adminWalletId == "" {
+		adminWalletId = "elmo"
+	}
 	args := []string{
 		c.PostForm("txID"),
 		c.PostForm("senderWalletAddress"),
@@ -576,7 +593,7 @@ func rollback(c *gin.Context) {
 		c.PostForm("fee"),
 		c.PostForm("txFlag"),
 		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", "elmo"),
+		c.DefaultPostForm("feeToGo", adminWalletId),
 	}
 	for _, arg := range args {
 		if arg == "" {
@@ -638,4 +655,57 @@ func getQueueSize(c *gin.Context) {
 		})
 	}
 	c.JSON(http.StatusOK, res)
+}
+
+func ping(c *gin.Context) {
+	args := []string{
+		c.PostForm("ping"),
+	}
+	res := map[string]interface{}{
+		"status":  200,
+		"message": "",
+	}
+
+	for _, arg := range args { // check undefined argument
+		if arg == "" {
+			res["status"] = http.StatusBadRequest
+			res["message"] = "Incorrect arguments. Expecting 5 arguments"
+			c.JSON(res["status"].(int), res)
+			return
+		}
+	}
+
+	response, err := fSetup.SingleInvoke("ping", args)
+	if err != nil {
+		logger.Error(err.Error())
+		res["status"] = http.StatusInternalServerError
+		res["message"] = err.Error()
+		c.JSON(res["status"].(int), res)
+		return
+	}
+
+	logger.Infof("tx: %v, resp: %+v", args, response)
+
+	c.JSON(http.StatusOK, response)
+}
+
+func pong(c *gin.Context) {
+	key := []string{c.Query("pong")}
+	res := map[string]interface{}{
+		"status":  200,
+		"message": "",
+	}
+
+	response, err := fSetup.SingleInvoke("pong", key)
+	if err != nil {
+		logger.Error(err.Error())
+		res["status"] = http.StatusInternalServerError
+		res["message"] = err.Error()
+		c.JSON(res["status"].(int), res)
+		return
+	}
+
+	logger.Infof("tx: %v, resp: %+v", key, response)
+
+	c.JSON(http.StatusOK, response)
 }
