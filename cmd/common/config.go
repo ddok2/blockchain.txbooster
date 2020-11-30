@@ -22,6 +22,10 @@ type Config struct {
 		ConfigFile       string `yaml:"configFile"`
 		UserName         string `yaml:"userName"`
 	}
+	Dex struct {
+		AdminWalletId string `yaml:"adminWalletId"`
+		TrashWalletId string `yaml:"trashWalletId"`
+	}
 	Kafka struct {
 		Version          string `yaml:"version"`
 		Brokers          string `yaml:"brokers"`

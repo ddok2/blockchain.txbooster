@@ -99,7 +99,7 @@ func run() (*blockchain.FabricSetup, error) {
 		logger.Error("CreateClient error: %v\n", zap.Error(err))
 	}
 
-	router := server.SetupRouter(&fSetup, queueList)
+	router := server.SetupRouter(&fSetup, queueList, config)
 
 	go func() {
 		if err := router.Run(":8080"); err != nil {

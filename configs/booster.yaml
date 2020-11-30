@@ -6,12 +6,15 @@ fabric:
   channelID: exchange-channel
   channelConfig: ./configs/channel.tx
   chainCodeID: exchange
-  chainCodePath: github.com/chaincode/exchange-ex
+  chainCodePath: chaincode
   orgAdmin: Admin
   orgName: NuriOrg
   configFile: ./configs/config.yaml
   userName: User1
 
+dex:
+  adminWalletId: NURI-GENERAL
+  trashWalletId: NURI-TRASH
 
 kafka:
   version: 1.0.0

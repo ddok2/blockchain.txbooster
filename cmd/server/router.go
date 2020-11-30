@@ -34,10 +34,12 @@ var (
 	eventListener *utils.EventListener
 	queueList     *queue.QueueList
 	fSetup        *blockchain.FabricSetup
+	config        *common.Config
 )
 
-func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList) *gin.Engine {
+func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config) *gin.Engine {
 	logger = utils.NewLogger()
+	config = c
 
 	eventListener = utils.NewEventListener("result")
 	queueList = q
@@ -419,6 +421,10 @@ func registerUser(c *gin.Context) {
 // @Router /transaction/transfercoin [post]
 func transferCoin(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
+	adminWalletId := config.Dex.AdminWalletId
+	if adminWalletId == "" {
+		adminWalletId = "elmo"
+	}
 	args := []string{
 		uuidStr,
 		TransferCoin,
@@ -431,7 +437,7 @@ func transferCoin(c *gin.Context) {
 		c.PostForm("fee"),
 		c.PostForm("txFlag"),
 		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", "elmo"),
+		c.DefaultPostForm("feeToGo", adminWalletId),
 	}
 	res := common.Response{
 		Status:  http.StatusOK,
@@ -502,6 +508,10 @@ func transferCoin(c *gin.Context) {
 // @Router /transaction/payment [post]
 func payment(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
+	adminWalletId := config.Dex.AdminWalletId
+	if adminWalletId == "" {
+		adminWalletId = "elmo"
+	}
 	args := []string{
 		uuidStr,
 		Payment,
@@ -514,7 +524,7 @@ func payment(c *gin.Context) {
 		c.PostForm("fee"),
 		c.PostForm("txFlag"),
 		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", "elmo"),
+		c.DefaultPostForm("feeToGo", adminWalletId),
 	}
 	res := common.Response{
 		Status:  http.StatusOK,
@@ -571,6 +581,10 @@ func rollback(c *gin.Context) {
 	res := common.Response{
 		Status: http.StatusOK,
 	}
+	adminWalletId := config.Dex.AdminWalletId
+	if adminWalletId == "" {
+		adminWalletId = "elmo"
+	}
 	args := []string{
 		c.PostForm("txID"),
 		c.PostForm("senderWalletAddress"),
@@ -579,7 +593,7 @@ func rollback(c *gin.Context) {
 		c.PostForm("fee"),
 		c.PostForm("txFlag"),
 		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", "elmo"),
+		c.DefaultPostForm("feeToGo", adminWalletId),
 	}
 	for _, arg := range args {
 		if arg == "" {
