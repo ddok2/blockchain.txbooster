@@ -274,20 +274,26 @@ func registerCompany(c *gin.Context) {
 	res := gin.H{
 		"status": http.StatusOK,
 	}
+	body := struct {
+		MemberId      string `json:"memberId"`
+		WalletAddress string `json:"walletAddress"`
+	}{}
+
+	err := c.BindJSON(&body)
+	if err != nil {
+		logger.Error("[registerCompany] - " + err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
 	args := []string{
-		c.PostForm("memberId"),
-		c.PostForm("walletAddress"),
+		body.MemberId,
+		body.WalletAddress,
 		"0",
 		"0",
 		"0",
 		" ",
 		"0",
-	}
-	for _, arg := range args {
-		if arg == "" {
-			c.Status(http.StatusBadRequest)
-			return
-		}
 	}
 
 	response, err := fSetup.SingleInvoke("createWallet", args)
@@ -337,22 +343,41 @@ func registerCompany(c *gin.Context) {
 // @Router /transaction/registeruser [post]
 func registerUser(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
-	args := []string{
-		uuidStr,
-		RegisterUser,
-		c.PostForm("txID"),
-		c.PostForm("memberId"),
-		c.PostForm("vsCode"),
-		c.PostForm("countryCode"),
-		c.PostForm("currencyCode"),
-		c.PostForm("memberRole"),
-		c.PostForm("walletAddress"),
-		c.PostForm("txTime"),
-		c.DefaultPostForm("memberLevel", "NoLimit"),
-	}
 	res := common.Response{
 		Status:  http.StatusOK,
 		Message: "OK",
+	}
+
+	body := struct {
+		TxID          string `json:"txID"`
+		MemberId      string `json:"memberId"`
+		VsCode        string `json:"vsCode"`
+		CountryCode   string `json:"countryCode"`
+		CurrencyCode  string `json:"currencyCode"`
+		MemberRole    string `json:"memberRole"`
+		WalletAddress string `json:"walletAddress"`
+		TxTime        string `json:"txTime"`
+	}{}
+
+	err := c.BindJSON(&body)
+	if err != nil {
+		logger.Error("[registerUser] - ", err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	args := []string{
+		uuidStr,
+		RegisterUser,
+		body.TxID,
+		body.MemberId,
+		body.VsCode,
+		body.CountryCode,
+		body.CurrencyCode,
+		body.MemberRole,
+		body.WalletAddress,
+		body.TxTime,
+		"NoLimit",
 	}
 
 	for _, arg := range args {
@@ -421,27 +446,53 @@ func registerUser(c *gin.Context) {
 // @Router /transaction/transfercoin [post]
 func transferCoin(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
+	res := common.Response{
+		Status:  http.StatusOK,
+		Message: "OK",
+	}
+
 	adminWalletId := config.Dex.AdminWalletId
 	if adminWalletId == "" {
 		adminWalletId = "elmo"
 	}
+
+	body := struct {
+		TxID                  string `json:"txId"`
+		SenderWalletAddress   string `json:"senderWalletAddress"`
+		SenderBalance         string `json:"senderBalance"`
+		ReceiverWalletAddress string `json:"receiverWalletAddress"`
+		ReceiverBalance       string `json:"receiverBalance"`
+		Amount                string `json:"amount"`
+		Fee                   string `json:"fee"`
+		TxFlag                string `json:"txFlag"`
+		TxTime                string `json:"txTime"`
+		FeeToGo               string `json:"feeToGo"`
+	}{}
+
+	err := c.BindJSON(&body)
+	if err != nil {
+		logger.Error("[transferCoin] - ", err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	if body.FeeToGo == "" {
+		body.FeeToGo = adminWalletId
+	}
+
 	args := []string{
 		uuidStr,
 		TransferCoin,
-		c.PostForm("txID"),
-		c.PostForm("senderWalletAddress"),
-		c.PostForm("senderBalance"),
-		c.PostForm("receiverWalletAddress"),
-		c.PostForm("receiverBalance"),
-		c.PostForm("amount"),
-		c.PostForm("fee"),
-		c.PostForm("txFlag"),
-		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", adminWalletId),
-	}
-	res := common.Response{
-		Status:  http.StatusOK,
-		Message: "OK",
+		body.TxID,
+		body.SenderWalletAddress,
+		body.SenderBalance,
+		body.ReceiverWalletAddress,
+		body.ReceiverBalance,
+		body.Amount,
+		body.Fee,
+		body.TxFlag,
+		body.TxTime,
+		body.FeeToGo,
 	}
 	for _, arg := range args {
 		if arg == "" {
