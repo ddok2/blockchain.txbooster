@@ -116,12 +116,26 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 // @Failure 500 {object} common.Response "Internal server error"
 // @Router /transaction/issuecoin [post]
 func issueCoin(c *gin.Context) {
+	body := struct {
+		TxID          string `json:"txID"`
+		WalletAddress string `json:"walletAddress"`
+		Amount        string `json:"amount"`
+		Balance       string `json:"balance"`
+		TxTime        string `json:"txTime"`
+	}{}
+
+	err := c.BindJSON(&body)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
 	args := []string{
-		c.PostForm("txID"),
-		c.PostForm("walletAddress"),
-		c.PostForm("amount"),
-		c.PostForm("balance"),
-		c.PostForm("txTime"),
+		body.TxID,
+		body.WalletAddress,
+		body.Amount,
+		body.Balance,
+		body.TxTime,
 	}
 	res := map[string]interface{}{
 		"status":  200,
