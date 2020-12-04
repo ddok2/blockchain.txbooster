@@ -40,7 +40,7 @@
             "post": {
                 "description": "Issue Coin",
                 "consumes": [
-                    "application/x-www-form-urlencoded"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -144,7 +144,7 @@
             "post": {
                 "description": "payment",
                 "consumes": [
-                    "application/x-www-form-urlencoded"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -352,7 +352,7 @@
             "post": {
                 "description": "Registration of Exchange Company member",
                 "consumes": [
-                    "application/x-www-form-urlencoded"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -493,7 +493,7 @@
             "post": {
                 "description": "Registration of Exchange User member",
                 "consumes": [
-                    "application/x-www-form-urlencoded"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -634,7 +634,7 @@
             "post": {
                 "description": "Rollback",
                 "consumes": [
-                    "application/x-www-form-urlencoded"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"
@@ -743,7 +743,7 @@
             "post": {
                 "description": "Transfer coin from sender account to receiver account",
                 "consumes": [
-                    "application/x-www-form-urlencoded"
+                    "application/json"
                 ],
                 "produces": [
                     "application/json"

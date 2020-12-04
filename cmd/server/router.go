@@ -100,7 +100,7 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 // @Summary Issue Coin
 // @Description Issue Coin
 // @Tags transaction
-// @Accept x-www-form-urlencoded
+// @Accept json
 // @Produce  json
 // @Param txID body string true "Transaction ID"
 // @Param walletAddress body string true "Target Wallet address"
@@ -265,7 +265,7 @@ func orderDiscountToken(c *gin.Context) {
 // @Summary Register Company
 // @Description Registration of Exchange Company member
 // @Tags transaction
-// @Accept x-www-form-urlencoded
+// @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param memberId body string true "DeX Member ID"
@@ -336,7 +336,7 @@ func registerCompany(c *gin.Context) {
 // @Summary Register User
 // @Description Registration of Exchange User member
 // @Tags transaction
-// @Accept x-www-form-urlencoded
+// @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param memberId body string true "DeX Member ID"
@@ -428,7 +428,7 @@ func registerUser(c *gin.Context) {
 // @Summary Transfer Coin
 // @Description Transfer coin from sender account to receiver account
 // @Tags transaction
-// @Accept x-www-form-urlencoded
+// @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param senderWalletAddress body string true "Sender Wallet Address"
@@ -471,7 +471,7 @@ func transferCoin(c *gin.Context) {
 	}
 
 	body := struct {
-		TxID                  string `json:"txId"`
+		TxID                  string `json:"txID"`
 		SenderWalletAddress   string `json:"senderWalletAddress"`
 		SenderBalance         string `json:"senderBalance"`
 		ReceiverWalletAddress string `json:"receiverWalletAddress"`
@@ -541,7 +541,7 @@ func transferCoin(c *gin.Context) {
 // @Summary Payment
 // @Description payment
 // @Tags transaction
-// @Accept x-www-form-urlencoded
+// @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param senderWalletAddress body string true "Sender Wallet Address"
@@ -577,19 +577,42 @@ func payment(c *gin.Context) {
 	if adminWalletId == "" {
 		adminWalletId = "elmo"
 	}
+	body := struct {
+		TxID                  string `json:"txID"`
+		SenderWalletAddress   string `json:"senderWalletAddress"`
+		SenderBalance         string `json:"senderBalance"`
+		ReceiverWalletAddress string `json:"receiverWalletAddress"`
+		ReceiverBalance       string `json:"receiverBalance"`
+		Amount                string `json:"amount"`
+		Fee                   string `json:"fee"`
+		TxFlag                string `json:"txFlag"`
+		TxTime                string `json:"txTime"`
+		FeeToGo               string `json:"feeToGo"`
+	}{}
+
+	err := c.BindJSON(&body)
+	if err != nil {
+		logger.Error("[payment] - ", err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	if body.FeeToGo == "" {
+		body.FeeToGo = adminWalletId
+	}
 	args := []string{
 		uuidStr,
 		Payment,
-		c.PostForm("txID"),
-		c.PostForm("senderWalletAddress"),
-		c.PostForm("senderBalance"),
-		c.PostForm("receiverWalletAddress"),
-		c.PostForm("receiverBalance"),
-		c.PostForm("amount"),
-		c.PostForm("fee"),
-		c.PostForm("txFlag"),
-		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", adminWalletId),
+		body.TxID,
+		body.SenderWalletAddress,
+		body.SenderBalance,
+		body.ReceiverWalletAddress,
+		body.ReceiverBalance,
+		body.Amount,
+		body.Fee,
+		body.TxFlag,
+		body.TxTime,
+		body.FeeToGo,
 	}
 	res := common.Response{
 		Status:  http.StatusOK,
@@ -628,7 +651,7 @@ func payment(c *gin.Context) {
 // @Summary Rollback
 // @Description Rollback
 // @Tags transaction
-// @Accept x-www-form-urlencoded
+// @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
 // @Param senderWalletAddress body string true "Sender Wallet Address"
@@ -650,15 +673,38 @@ func rollback(c *gin.Context) {
 	if adminWalletId == "" {
 		adminWalletId = "elmo"
 	}
+	body := struct {
+		TxID                  string `json:"txID"`
+		SenderWalletAddress   string `json:"senderWalletAddress"`
+		SenderBalance         string `json:"senderBalance"`
+		ReceiverWalletAddress string `json:"receiverWalletAddress"`
+		ReceiverBalance       string `json:"receiverBalance"`
+		Amount                string `json:"amount"`
+		Fee                   string `json:"fee"`
+		TxFlag                string `json:"txFlag"`
+		TxTime                string `json:"txTime"`
+		FeeToGo               string `json:"feeToGo"`
+	}{}
+
+	err := c.BindJSON(&body)
+	if err != nil {
+		logger.Error("[payment] - ", err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	if body.FeeToGo == "" {
+		body.FeeToGo = adminWalletId
+	}
 	args := []string{
-		c.PostForm("txID"),
-		c.PostForm("senderWalletAddress"),
-		c.PostForm("receiverWalletAddress"),
-		c.PostForm("amount"),
-		c.PostForm("fee"),
-		c.PostForm("txFlag"),
-		c.PostForm("txTime"),
-		c.DefaultPostForm("feeToGo", adminWalletId),
+		body.TxID,
+		body.SenderWalletAddress,
+		body.ReceiverWalletAddress,
+		body.Amount,
+		body.Fee,
+		body.TxFlag,
+		body.TxTime,
+		body.FeeToGo,
 	}
 	for _, arg := range args {
 		if arg == "" {

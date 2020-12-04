@@ -54,7 +54,7 @@ paths:
   /transaction/issuecoin:
     post:
       consumes:
-      - application/x-www-form-urlencoded
+      - application/json
       description: Issue Coin
       parameters:
       - description: Transaction ID
@@ -123,7 +123,7 @@ paths:
   /transaction/payment:
     post:
       consumes:
-      - application/x-www-form-urlencoded
+      - application/json
       description: payment
       parameters:
       - description: Transaction ID
@@ -263,7 +263,7 @@ paths:
   /transaction/registercompany:
     post:
       consumes:
-      - application/x-www-form-urlencoded
+      - application/json
       description: Registration of Exchange Company member
       parameters:
       - description: Transaction ID
@@ -356,7 +356,7 @@ paths:
   /transaction/registeruser:
     post:
       consumes:
-      - application/x-www-form-urlencoded
+      - application/json
       description: Registration of Exchange User member
       parameters:
       - description: Transaction ID
@@ -449,7 +449,7 @@ paths:
   /transaction/rollback:
     post:
       consumes:
-      - application/x-www-form-urlencoded
+      - application/json
       description: Rollback
       parameters:
       - description: Transaction ID
@@ -523,7 +523,7 @@ paths:
   /transaction/transfercoin:
     post:
       consumes:
-      - application/x-www-form-urlencoded
+      - application/json
       description: Transfer coin from sender account to receiver account
       parameters:
       - description: Transaction ID
