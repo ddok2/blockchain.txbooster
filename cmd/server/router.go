@@ -23,10 +23,9 @@ import (
 )
 
 const (
-	RegisterUser = "1"
-	TransferCoin = "2"
-	GetBalance   = "3"
-	Payment      = "4"
+	constRegisterUser = "1"
+	constTransferCoin = "2"
+	contPayment       = "4"
 )
 
 var (
@@ -71,28 +70,31 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 
 	api := r.Group(`/api`)
 	{
-		v1 := api.Group(`/v1`)
+		v2 := api.Group(`/v2`)
 		{
-			v1.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
-			v1.GET("/queue/count", getQueueSize)
+			v2.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+			v2.GET("/queue/count", getQueueSize)
 
-			tx := v1.Group("/transaction")
+			v2.POST("/wallet", registerUser)
+			v2.POST("/issue", issueCoin)
+			v2.POST("/trade", transferCoin)
+			v2.POST("/trade/rollback", rollback)
+			v2.POST("/payment", payment)
+
+			discount := v2.Group("/discount")
 			{
-				tx.POST("/registercompany", registerCompany)
-				tx.POST("/registeruser", registerUser)
-				tx.POST("/transfercoin", transferCoin)
-				tx.POST("/rollback", rollback)
-				tx.POST("/issuecoin", issueCoin)
-				tx.POST("/issuediscounttoken", issueDiscountToken)
-				tx.POST("/orderdiscounttoken", orderDiscountToken)
-				tx.POST("/payment", payment)
+				discount.POST("/issue", issueDiscountToken)
+				discount.POST("/order", orderDiscountToken)
 			}
 
-			v1.POST("/ping", ping)
-			v1.GET("/pong", pong)
+			t := v2.Group("/test")
+			{
+				t.POST("/ping", ping)
+				t.GET("/pong", pong)
+			}
 		}
 	}
-	r.HEAD("/", test)
+	r.HEAD("/", root)
 
 	return r
 }
@@ -382,7 +384,7 @@ func registerUser(c *gin.Context) {
 
 	args := []string{
 		uuidStr,
-		RegisterUser,
+		constRegisterUser,
 		body.TxID,
 		body.MemberId,
 		body.VsCode,
@@ -496,7 +498,7 @@ func transferCoin(c *gin.Context) {
 
 	args := []string{
 		uuidStr,
-		TransferCoin,
+		constTransferCoin,
 		body.TxID,
 		body.SenderWalletAddress,
 		body.SenderBalance,
@@ -602,7 +604,7 @@ func payment(c *gin.Context) {
 	}
 	args := []string{
 		uuidStr,
-		Payment,
+		contPayment,
 		body.TxID,
 		body.SenderWalletAddress,
 		body.SenderBalance,
@@ -743,7 +745,7 @@ func rollback(c *gin.Context) {
 	return
 }
 
-func test(c *gin.Context) {
+func root(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "test"})
 	return
 }
