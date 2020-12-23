@@ -88,7 +88,7 @@
                     },
                     {
                         "type": "string",
-                        "description": "transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
+                        "description": "transaction time (2006-01-02T15:04:05.000Z)",
                         "name": "txTime",
                         "in": "query",
                         "required": true
@@ -218,7 +218,7 @@
                         }
                     },
                     {
-                        "description": "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut",
+                        "description": "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut",
                         "name": "txFlag",
                         "in": "body",
                         "required": true,
@@ -227,7 +227,7 @@
                         }
                     },
                     {
-                        "description": "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
+                        "description": "Transaction time (2006-01-02T15:04:05.000Z)",
                         "name": "txTime",
                         "in": "body",
                         "required": true,
@@ -348,288 +348,6 @@
                 }
             }
         },
-        "/transaction/registercompany": {
-            "post": {
-                "description": "Registration of Exchange Company member",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "transaction"
-                ],
-                "summary": "Register Company",
-                "parameters": [
-                    {
-                        "description": "Transaction ID",
-                        "name": "txID",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "DeX Member ID",
-                        "name": "memberId",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "VS Code",
-                        "name": "vsCode",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Country Code",
-                        "name": "countryCode",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Currency Code",
-                        "name": "currencyCode",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Member Role",
-                        "name": "memberRole",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Wallet Address",
-                        "name": "walletAddress",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
-                        "name": "txTime",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Member Level",
-                        "name": "memberLevel",
-                        "in": "body",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "400": {
-                        "description": "Incorrect arguments. Expecting 7 arguments",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "420": {
-                        "description": "Already registered",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "421": {
-                        "description": "Retrieve member error",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "422": {
-                        "description": "Invalid argument",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "452": {
-                        "description": "Duplicate transaction ID",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    }
-                }
-            }
-        },
-        "/transaction/registeruser": {
-            "post": {
-                "description": "Registration of Exchange User member",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "transaction"
-                ],
-                "summary": "Register User",
-                "parameters": [
-                    {
-                        "description": "Transaction ID",
-                        "name": "txID",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "DeX Member ID",
-                        "name": "memberId",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "VS Code",
-                        "name": "vsCode",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Country Code",
-                        "name": "countryCode",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Currency Code",
-                        "name": "currencyCode",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Member Role",
-                        "name": "memberRole",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Wallet Address",
-                        "name": "walletAddress",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
-                        "name": "txTime",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "description": "Member Level",
-                        "name": "memberLevel",
-                        "in": "body",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "400": {
-                        "description": "Incorrect arguments. Expecting 7 arguments",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "420": {
-                        "description": "Already registered",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "421": {
-                        "description": "Retrieve member error",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "422": {
-                        "description": "Invalid argument",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "452": {
-                        "description": "Duplicate transaction ID",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/common.Response"
-                        }
-                    }
-                }
-            }
-        },
         "/transaction/rollback": {
             "post": {
                 "description": "Rollback",
@@ -699,7 +417,7 @@
                         }
                     },
                     {
-                        "description": "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut",
+                        "description": "Must valued to 5, 5 means TxRollback",
                         "name": "txFlag",
                         "in": "body",
                         "required": true,
@@ -708,7 +426,7 @@
                         }
                     },
                     {
-                        "description": "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
+                        "description": "Transaction time (2006-01-02T15:04:05.000Z)",
                         "name": "txTime",
                         "in": "body",
                         "required": true,
@@ -817,7 +535,7 @@
                         }
                     },
                     {
-                        "description": "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut",
+                        "description": "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut",
                         "name": "txFlag",
                         "in": "body",
                         "required": true,
@@ -826,7 +544,7 @@
                         }
                     },
                     {
-                        "description": "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)",
+                        "description": "Transaction time (2006-01-02T15:04:05.000Z)",
                         "name": "txTime",
                         "in": "body",
                         "required": true,
@@ -934,6 +652,182 @@
                     },
                     "461": {
                         "description": "Incorrect receiver balance",
+                        "schema": {
+                            "$ref": "#/definitions/common.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/common.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/wallet": {
+            "post": {
+                "description": "Registration of Wallet",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wallet"
+                ],
+                "summary": "Register Wallet",
+                "parameters": [
+                    {
+                        "description": "Wallet ID",
+                        "name": "wallet_id",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Wallet Balance",
+                        "name": "balance",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "User ID",
+                        "name": "user_id",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "User Name",
+                        "name": "user_name",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Wallet status",
+                        "name": "wallet_status",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Created Date (2006-01-02T15:04:05.000Z)",
+                        "name": "created",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Token ID",
+                        "name": "token_id",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Token Type",
+                        "name": "token_type",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Token Name",
+                        "name": "token_name",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Wallet Address",
+                        "name": "discount_wallet_id",
+                        "in": "body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Discount Token Status",
+                        "name": "token_status",
+                        "in": "body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Discount Activity Status",
+                        "name": "activity_status",
+                        "in": "body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Discount Rate",
+                        "name": "discount_rate",
+                        "in": "body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Discount Order Date (2006-01-02T15:04:05.000Z)",
+                        "name": "order_date",
+                        "in": "body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/common.Response"
+                        }
+                    },
+                    "400": {
+                        "description": "Incorrect arguments.",
+                        "schema": {
+                            "$ref": "#/definitions/common.Response"
+                        }
+                    },
+                    "420": {
+                        "description": "Already registered",
+                        "schema": {
+                            "$ref": "#/definitions/common.Response"
+                        }
+                    },
+                    "421": {
+                        "description": "Retrieve member error",
+                        "schema": {
+                            "$ref": "#/definitions/common.Response"
+                        }
+                    },
+                    "452": {
+                        "description": "Duplicate transaction ID",
                         "schema": {
                             "$ref": "#/definitions/common.Response"
                         }
