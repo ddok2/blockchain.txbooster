@@ -139,7 +139,7 @@ const (
 	TransferCoinID     = "2"
 	GetBalanceID       = "3"
 	PaymentID          = "4"
-	RegisterMemberArgs = 9
+	RegisterMemberArgs = 15
 	TransferCoinArgs   = 10
 	GetBalanceArgs     = 2
 	PaymentArgs        = 10
@@ -167,10 +167,12 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 	}()
 
 	go func() {
-		var chaincodeFnc = BatchPaymentChaincodeFnc
-		if c.queue.GetId() == config.Queue.Count {
-			chaincodeFnc = BatchProcessChaincodeFnc
-		}
+		// var chaincodeFnc = BatchPaymentChaincodeFnc
+		// if c.queue.GetId() == config.Queue.Count {
+		// 	chaincodeFnc = BatchProcessChaincodeFnc
+		// }
+
+		var chaincodeFnc = BatchProcessChaincodeFnc
 
 		results, err := c.fSetup.Invoke(chaincodeFnc, tempTxArray)
 		if err != nil {
@@ -178,7 +180,8 @@ func (c *Consumer) sendTransaction(batchMessageCount *int, txBuffer *TxBuffer) {
 			retry = true
 		}
 
-		if retry && chaincodeFnc == BatchProcessChaincodeFnc {
+		// if retry && chaincodeFnc == BatchProcessChaincodeFnc {
+		if retry {
 			i := 0
 			txArgsCount := 0
 			idxArrayList := 0
