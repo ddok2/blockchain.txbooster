@@ -3,7 +3,18 @@ package utils
 import (
 	"fmt"
 	"strconv"
+	"time"
 )
+
+func UtcDateStringToUnixTimeString(d string) (string, error) {
+	layout := "2006-01-02T15:04:05.000Z"
+	t, err := time.Parse(layout, d)
+	if err != nil {
+		return "", err
+	}
+
+	return strconv.FormatInt(t.UnixNano(), 10), nil
+}
 
 func ToString(value interface{}) string {
 	switch value := value.(type) {

@@ -23,10 +23,9 @@ import (
 )
 
 const (
-	RegisterUser = "1"
-	TransferCoin = "2"
-	GetBalance   = "3"
-	Payment      = "4"
+	constRegisterUser = "1"
+	constTransferCoin = "2"
+	contPayment       = "4"
 )
 
 var (
@@ -71,28 +70,31 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 
 	api := r.Group(`/api`)
 	{
-		v1 := api.Group(`/v1`)
+		v2 := api.Group(`/v2`)
 		{
-			v1.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
-			v1.GET("/queue/count", getQueueSize)
+			v2.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+			v2.GET("/queue/count", getQueueSize)
 
-			tx := v1.Group("/transaction")
+			v2.POST("/wallet", createWallet)
+			v2.POST("/issue", issueCoin)
+			v2.POST("/trade", transferCoin)
+			v2.POST("/trade/rollback", rollback)
+			v2.POST("/payment", payment)
+
+			discount := v2.Group("/discount")
 			{
-				tx.POST("/registercompany", registerCompany)
-				tx.POST("/registeruser", registerUser)
-				tx.POST("/transfercoin", transferCoin)
-				tx.POST("/rollback", rollback)
-				tx.POST("/issuecoin", issueCoin)
-				tx.POST("/issuediscounttoken", issueDiscountToken)
-				tx.POST("/orderdiscounttoken", orderDiscountToken)
-				tx.POST("/payment", payment)
+				discount.POST("/issue", issueDiscountToken)
+				discount.POST("/order", orderDiscountToken)
 			}
 
-			v1.POST("/ping", ping)
-			v1.GET("/pong", pong)
+			t := v2.Group("/test")
+			{
+				t.POST("/ping", ping)
+				t.GET("/pong", pong)
+			}
 		}
 	}
-	r.HEAD("/", test)
+	r.HEAD("/", root)
 
 	return r
 }
@@ -106,7 +108,7 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 // @Param walletAddress body string true "Target Wallet address"
 // @Param amount body string true "Amount"
 // @Param balance body string true "Balance"
-// @Param txTime query string true "transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Param txTime query string true "transaction time (2006-01-02T15:04:05.000Z)"
 // @Success 200 {object} common.Response "OK"
 // @Failure 400 {object} common.Response "Incorrect arguments. Expecting 4 arguments"
 // @Failure 421 {object} common.Response "Retrieve error"
@@ -176,19 +178,64 @@ func issueCoin(c *gin.Context) {
 	c.JSON(http.StatusOK, resJson)
 }
 
+// @Summary Issue Discount Token
+// @Description Issue Discount Token
+// @Tags wallet
+// @Accept json
+// @Produce json
+// @Param tx_id body string true "Transaction ID"
+// @Param token_id body string true "Token ID"
+// @Param issuer_id body string true "Issuer Wallet ID"
+// @Param amount body string true "Amount"
+// @Param maturity_date body string true "Maturity date"
+// @Param discount_rate body string true "Discount Token Rate"
+// @Param dt_wallet_id body string true "Discount Wallet ID"
+// @Param tx_time body string false "Transaction Time (2006-01-02T15:04:05.000Z)"
+// @Success 200 {object} common.Response "OK"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 452 {object} common.Response "Duplicate transaction ID"
+// @Failure 500 {object} common.Response "Internal server error"
 func issueDiscountToken(c *gin.Context) {
-	args := []string{
-		c.PostForm("txID"),
-		c.PostForm("tokenID"),
-		c.PostForm("issuerID"),
-		c.PostForm("amount"),
-		c.PostForm("maturityDate"),
-		c.PostForm("discountRate"),
-		c.PostForm("dtWalletID"),
-		c.PostForm("txTime"),
+	b := struct {
+		TxId         string `json:"tx_id"`
+		TokenId      string `json:"token_id"`
+		IssuerId     string `json:"issuer_id"`
+		Amount       string `json:"amount"`
+		MaturityDate string `json:"maturity_date"`
+		DiscountRate string `json:"discount_rate"`
+		DtWalletId   string `json:"dt_wallet_id"`
+		TxTime       string `json:"tx_time"`
+	}{}
+
+	err := c.BindJSON(&b)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return
 	}
 
-	for _, arg := range args { // check undefined argument
+	maturityDate, err := utils.UtcDateStringToUnixTimeString(b.MaturityDate)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return
+	}
+	txTime, err := utils.UtcDateStringToUnixTimeString(b.TxTime)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	args := []string{
+		b.TxId,
+		b.TokenId,
+		b.IssuerId,
+		b.Amount,
+		maturityDate,
+		b.DiscountRate,
+		b.DtWalletId,
+		txTime,
+	}
+
+	for _, arg := range args {
 		if arg == "" {
 			c.Status(http.StatusBadRequest)
 			return
@@ -215,27 +262,83 @@ func issueDiscountToken(c *gin.Context) {
 	c.JSON(code, gin.H{"status": response, "message": "error"})
 }
 
+// @Summary Order Discount Token
+// @Description Order Discount Token
+// @Tags wallet
+// @Accept json
+// @Produce json
+// @Param tx_id body string true "Transaction ID"
+// @Param buyer_wallet_address body string true "Buyer Wallet ID"
+// @Param buyer_balance body string true "Buyer Balance"
+// @Param buyer_dt_wallet_id body string true "Buyer Discount Wallet ID"
+// @Param buyer_dt_wallet_balance body string true "Buyer Discount Balance"
+// @Param seller_wallet_address body string true "Seller Wallet ID"
+// @Param seller_balance body string true "Seller Balance"
+// @Param seller_dt_wallet_id body string true "Seller Discount Wallet ID"
+// @Param seller_dt_wallet_balance body string true "Seller Discount Wallet Balance"
+// @Param token_id body string true "Token ID"
+// @Param amount body string true "Amount"
+// @Param discount_rate body string true "Discount Token Rate"
+// @Param fee body string true "Fee"
+// @Param payment_method body string true "Payment Method"
+// @Param price body string true "Price"
+// @Param tx_time body string false "Transaction Time (2006-01-02T15:04:05.000Z)"
+// @Success 200 {object} common.Response "OK"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 452 {object} common.Response "Duplicate transaction ID"
+// @Failure 500 {object} common.Response "Internal server error"
 func orderDiscountToken(c *gin.Context) {
-	args := []string{
-		c.PostForm("txID"),
-		c.PostForm("buyerWalletAddress"),
-		c.PostForm("buyerBalance"),
-		c.PostForm("buyerDTWalletID"),
-		c.PostForm("buyerDTWalletBalance"),
-		c.PostForm("sellerWalletAddress"),
-		c.PostForm("sellerBalance"),
-		c.PostForm("sellerDTWalletID"),
-		c.PostForm("sellerDTWalletBalance"),
-		c.PostForm("tokenID"),
-		c.PostForm("amount"),
-		c.PostForm("discountRate"),
-		c.PostForm("fee"),
-		c.PostForm("paymentMethod"),
-		c.PostForm("price"),
-		c.PostForm("txTime"),
+	b := struct {
+		TxId                  string `json:"tx_id"`
+		BuyerWalletAddress    string `json:"buyer_wallet_address"`
+		BuyerBalance          string `json:"buyer_balance"`
+		BuyerDTWalletID       string `json:"buyer_dt_wallet_id"`
+		BuyerDTWalletBalance  string `json:"buyer_dt_wallet_balance"`
+		SellerWalletAddress   string `json:"seller_wallet_address"`
+		SellerBalance         string `json:"seller_balance"`
+		SellerDTWalletID      string `json:"seller_dt_wallet_id"`
+		SellerDTWalletBalance string `json:"seller_dt_wallet_balance"`
+		TokenID               string `json:"token_id"`
+		Amount                string `json:"amount"`
+		DiscountRate          string `json:"discount_rate"`
+		Fee                   string `json:"fee"`
+		PaymentMethod         string `json:"payment_method"`
+		Price                 string `json:"price"`
+		TxTime                string `json:"tx_time"`
+	}{}
+
+	err := c.BindJSON(&b)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return
 	}
 
-	for _, arg := range args { // check undefined argument
+	txTime, err := utils.UtcDateStringToUnixTimeString(b.TxTime)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	args := []string{
+		b.TxId,
+		b.BuyerWalletAddress,
+		b.BuyerBalance,
+		b.BuyerDTWalletID,
+		b.BuyerDTWalletBalance,
+		b.SellerWalletAddress,
+		b.SellerBalance,
+		b.SellerDTWalletID,
+		b.SellerDTWalletBalance,
+		b.TokenID,
+		b.Amount,
+		b.DiscountRate,
+		b.Fee,
+		b.PaymentMethod,
+		b.Price,
+		txTime,
+	}
+
+	for _, arg := range args {
 		if arg == "" {
 			c.Status(http.StatusBadRequest)
 			return
@@ -262,150 +365,104 @@ func orderDiscountToken(c *gin.Context) {
 	c.JSON(code, gin.H{"status": response, "message": "error"})
 }
 
-// @Summary Register Company
-// @Description Registration of Exchange Company member
-// @Tags transaction
+// @Summary Register Wallet
+// @Description Registration of Wallet
+// @Tags wallet
 // @Accept json
 // @Produce json
-// @Param txID body string true "Transaction ID"
-// @Param memberId body string true "DeX Member ID"
-// @Param vsCode body string true "VS Code"
-// @Param countryCode body string true "Country Code"
-// @Param currencyCode body string true "Currency Code"
-// @Param memberRole body string true "Member Role"
-// @Param walletAddress body string true "Wallet Address"
-// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
-// @Param memberLevel body string false "Member Level"
+// @Param wallet_id body string true "Wallet ID"
+// @Param balance body string true "Wallet Balance"
+// @Param user_id body string true "User ID"
+// @Param user_name body string true "User Name"
+// @Param wallet_status body string true "Wallet status"
+// @Param created body string true "Created Date (2006-01-02T15:04:05.000Z)"
+// @Param token_id body string true "Token ID"
+// @Param token_type body string true "Token Type"
+// @Param token_name body string true "Token Name"
+// @Param discount_wallet_id body string false "Wallet Address"
+// @Param token_status body string false "Discount Token Status"
+// @Param activity_status body string false "Discount Activity Status"
+// @Param discount_rate body string false "Discount Rate"
+// @Param order_date body string false "Discount Order Date (2006-01-02T15:04:05.000Z)"
 // @Success 200 {object} common.Response "OK"
-// @Failure 400 {object} common.Response "Incorrect arguments. Expecting 7 arguments"
+// @Failure 400 {object} common.Response "Incorrect arguments."
 // @Failure 420 {object} common.Response "Already registered"
 // @Failure 421 {object} common.Response "Retrieve member error"
-// @Failure 422 {object} common.Response "Invalid argument"
 // @Failure 452 {object} common.Response "Duplicate transaction ID"
 // @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/registercompany [post]
-func registerCompany(c *gin.Context) {
-	res := gin.H{
-		"status": http.StatusOK,
-	}
-	body := struct {
-		MemberId      string `json:"memberId"`
-		WalletAddress string `json:"walletAddress"`
-	}{}
-
-	err := c.BindJSON(&body)
-	if err != nil {
-		logger.Error("[registerCompany] - " + err.Error())
-		c.Status(http.StatusBadRequest)
-		return
-	}
-
-	args := []string{
-		body.MemberId,
-		body.WalletAddress,
-		"0",
-		"0",
-		"0",
-		" ",
-		"0",
-	}
-
-	response, err := fSetup.SingleInvoke("createWallet", args)
-	if err != nil {
-		logger.Error("[registerCompany] - " + err.Error())
-		res["status"] = http.StatusInternalServerError
-		res["message"] = err.Error()
-		c.JSON(res["status"].(int), res)
-		return
-	}
-
-	resJson := make(map[string]interface{})
-	if response != "" {
-		err = json.Unmarshal([]byte(response), &resJson)
-		if err != nil {
-			logger.Error("[registerCompany] - " + err.Error())
-			res["status"] = http.StatusInternalServerError
-			res["message"] = err.Error()
-			c.JSON(res["status"].(int), res)
-			return
-		}
-	}
-	c.JSON(res["status"].(int), resJson)
-}
-
-// @Summary Register User
-// @Description Registration of Exchange User member
-// @Tags transaction
-// @Accept json
-// @Produce json
-// @Param txID body string true "Transaction ID"
-// @Param memberId body string true "DeX Member ID"
-// @Param vsCode body string true "VS Code"
-// @Param countryCode body string true "Country Code"
-// @Param currencyCode body string true "Currency Code"
-// @Param memberRole body string true "Member Role"
-// @Param walletAddress body string true "Wallet Address"
-// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
-// @Param memberLevel body string false "Member Level"
-// @Success 200 {object} common.Response "OK"
-// @Failure 400 {object} common.Response "Incorrect arguments. Expecting 7 arguments"
-// @Failure 420 {object} common.Response "Already registered"
-// @Failure 421 {object} common.Response "Retrieve member error"
-// @Failure 422 {object} common.Response "Invalid argument"
-// @Failure 452 {object} common.Response "Duplicate transaction ID"
-// @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/registeruser [post]
-func registerUser(c *gin.Context) {
+// @Router /wallet [post]
+func createWallet(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
 	res := common.Response{
 		Status:  http.StatusOK,
 		Message: "OK",
 	}
 
-	body := struct {
-		TxID          string `json:"txID"`
-		MemberId      string `json:"memberId"`
-		VsCode        string `json:"vsCode"`
-		CountryCode   string `json:"countryCode"`
-		CurrencyCode  string `json:"currencyCode"`
-		MemberRole    string `json:"memberRole"`
-		WalletAddress string `json:"walletAddress"`
-		TxTime        string `json:"txTime"`
+	b := struct {
+		WalletId         string `json:"wallet_id"`
+		Balance          string `json:"balance"`
+		UserId           string `json:"user_id"`
+		UserName         string `json:"user_name"`
+		WalletStatus     string `json:"wallet_status"`
+		Created          string `json:"created"`
+		CreatorId        string `json:"creator_id"`
+		TokenId          string `json:"token_id"`
+		TokenType        string `json:"token_type"`
+		TokenName        string `json:"token_name"`
+		DiscountWalletId string `json:"discount_wallet_id"`
+		TokenStatus      string `json:"token_status"`
+		ActivityStatus   string `json:"activity_status"`
+		DiscountRate     string `json:"discount_rate"`
+		OrderDate        string `json:"order_date"`
 	}{}
 
-	err := c.BindJSON(&body)
+	err := c.BindJSON(&b)
 	if err != nil {
-		logger.Error("[registerUser] - ", err.Error())
+		logger.Error("[createWallet] - ", err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	created, err := utils.UtcDateStringToUnixTimeString(b.Created)
+	if err != nil {
+		logger.Error("[createWallet] - ", err.Error())
 		c.Status(http.StatusBadRequest)
 		return
 	}
 
 	args := []string{
 		uuidStr,
-		RegisterUser,
-		body.TxID,
-		body.MemberId,
-		body.VsCode,
-		body.CountryCode,
-		body.CurrencyCode,
-		body.MemberRole,
-		body.WalletAddress,
-		body.TxTime,
-		"NoLimit",
+		constRegisterUser,
+		b.WalletId,
+		b.Balance,
+		b.UserId,
+		b.UserName,
+		b.WalletStatus,
+		created,
+		b.CreatorId,
+		b.TokenId,
+		b.TokenType,
+		b.TokenName,
+		b.DiscountWalletId,
+		b.TokenStatus,
+		b.ActivityStatus,
+		b.DiscountRate,
 	}
 
-	for _, arg := range args {
-		if arg == "" {
-			res.Status = http.StatusBadRequest
-			res.Message = "Incorrect arguments. Expecting 7 arguments"
-			c.JSON(res.Status, res)
+	if b.OrderDate != "" {
+		order, err := utils.UtcDateStringToUnixTimeString(b.OrderDate)
+		if err != nil {
+			logger.Error("[createWallet] - ", err.Error())
+			c.Status(http.StatusBadRequest)
 			return
 		}
+		args = append(args, order)
+	} else {
+		args = append(args, "")
 	}
 
 	tx := strings.Join(args, ",")
 
-	// queueList[len(queueList)-1].SendMessage(tx)
 	queueList.SelectMessageQueue(args).SendMessage(tx)
 	result := make(chan string)
 
@@ -414,7 +471,7 @@ func registerUser(c *gin.Context) {
 
 	msg := <-result
 
-	logger.Info("[registerUser] - tx : ", tx, ", resp : ", msg)
+	logger.Info("[createWallet] - tx : ", tx, ", resp : ", msg)
 
 	if msg != "201" {
 		res.Status = http.StatusInternalServerError
@@ -437,8 +494,8 @@ func registerUser(c *gin.Context) {
 // @Param receiverBalance body string true "Receiver Wallet Current Balance"
 // @Param amount body string true "Amount"
 // @Param fee body string true "Fee"
-// @Param txFlag body integer true "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut"
-// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Param txFlag body integer true "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut"
+// @Param txTime body string true "Transaction time (2006-01-02T15:04:05.000Z)"
 // @Success 200 {object} common.Response "OK"
 // @Failure 400 {object} common.Response "Incorrect arguments. Expecting 10 arguments"
 // @Failure 421 {object} common.Response "Retrieve member error"
@@ -496,7 +553,7 @@ func transferCoin(c *gin.Context) {
 
 	args := []string{
 		uuidStr,
-		TransferCoin,
+		constTransferCoin,
 		body.TxID,
 		body.SenderWalletAddress,
 		body.SenderBalance,
@@ -511,7 +568,7 @@ func transferCoin(c *gin.Context) {
 	for _, arg := range args {
 		if arg == "" {
 			res.Status = http.StatusBadRequest
-			res.Message = "Incorrect arguments. Expecting 10 arguments"
+			res.Message = "Incorrect arguments."
 			c.JSON(res.Status, res)
 			return
 		}
@@ -550,8 +607,8 @@ func transferCoin(c *gin.Context) {
 // @Param receiverBalance body string true "Receiver Wallet Current Balance"
 // @Param amount body string true "Amount"
 // @Param fee body string true "Fee"
-// @Param txFlag body integer true "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut"
-// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Param txFlag body integer true "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut"
+// @Param txTime body string true "Transaction time (2006-01-02T15:04:05.000Z)"
 // @Success 200 {object} common.Response "OK"
 // @Failure 400 {object} common.Response "Incorrect arguments. Expecting 10 arguments"
 // @Failure 421 {object} common.Response "Retrieve member error"
@@ -602,7 +659,7 @@ func payment(c *gin.Context) {
 	}
 	args := []string{
 		uuidStr,
-		Payment,
+		contPayment,
 		body.TxID,
 		body.SenderWalletAddress,
 		body.SenderBalance,
@@ -659,8 +716,8 @@ func payment(c *gin.Context) {
 // @Param amount body string true "Amount"
 // @Param fee body string true "Fee"
 // @Param feeToGo body string true "Fee To Go(Admin Account/Wallet Address)"
-// @Param txFlag body integer true "1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes, 5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut"
-// @Param txTime body string true "Transaction time (YYYY-MM-DD HH:MM:SS.SSS)"
+// @Param txFlag body integer true "Must valued to 5, 5 means TxRollback"
+// @Param txTime body string true "Transaction time (2006-01-02T15:04:05.000Z)"
 // @Success 200 {object} common.Response "OK"
 // @Failure 400 {object} common.Response "Incorrect arguments. Expecting 10 arguments"
 // @Failure 500 {object} common.Response "Internal server error"
@@ -702,7 +759,7 @@ func rollback(c *gin.Context) {
 		body.ReceiverWalletAddress,
 		body.Amount,
 		body.Fee,
-		body.TxFlag,
+		"5",
 		body.TxTime,
 		body.FeeToGo,
 	}
@@ -743,7 +800,7 @@ func rollback(c *gin.Context) {
 	return
 }
 
-func test(c *gin.Context) {
+func root(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": http.StatusOK, "message": "test"})
 	return
 }

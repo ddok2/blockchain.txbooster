@@ -81,7 +81,7 @@ paths:
         required: true
         schema:
           type: string
-      - description: transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+      - description: transaction time (2006-01-02T15:04:05.000Z)
         in: query
         name: txTime
         required: true
@@ -169,14 +169,13 @@ paths:
         schema:
           type: string
       - description: '1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes,
-          5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C,
-          9:CashOut'
+          6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut'
         in: body
         name: txFlag
         required: true
         schema:
           type: integer
-      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+      - description: Transaction time (2006-01-02T15:04:05.000Z)
         in: body
         name: txTime
         required: true
@@ -260,192 +259,6 @@ paths:
       summary: Payment
       tags:
       - transaction
-  /transaction/registercompany:
-    post:
-      consumes:
-      - application/json
-      description: Registration of Exchange Company member
-      parameters:
-      - description: Transaction ID
-        in: body
-        name: txID
-        required: true
-        schema:
-          type: string
-      - description: DeX Member ID
-        in: body
-        name: memberId
-        required: true
-        schema:
-          type: string
-      - description: VS Code
-        in: body
-        name: vsCode
-        required: true
-        schema:
-          type: string
-      - description: Country Code
-        in: body
-        name: countryCode
-        required: true
-        schema:
-          type: string
-      - description: Currency Code
-        in: body
-        name: currencyCode
-        required: true
-        schema:
-          type: string
-      - description: Member Role
-        in: body
-        name: memberRole
-        required: true
-        schema:
-          type: string
-      - description: Wallet Address
-        in: body
-        name: walletAddress
-        required: true
-        schema:
-          type: string
-      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
-        in: body
-        name: txTime
-        required: true
-        schema:
-          type: string
-      - description: Member Level
-        in: body
-        name: memberLevel
-        schema:
-          type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/common.Response'
-        "400":
-          description: Incorrect arguments. Expecting 7 arguments
-          schema:
-            $ref: '#/definitions/common.Response'
-        "420":
-          description: Already registered
-          schema:
-            $ref: '#/definitions/common.Response'
-        "421":
-          description: Retrieve member error
-          schema:
-            $ref: '#/definitions/common.Response'
-        "422":
-          description: Invalid argument
-          schema:
-            $ref: '#/definitions/common.Response'
-        "452":
-          description: Duplicate transaction ID
-          schema:
-            $ref: '#/definitions/common.Response'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/common.Response'
-      summary: Register Company
-      tags:
-      - transaction
-  /transaction/registeruser:
-    post:
-      consumes:
-      - application/json
-      description: Registration of Exchange User member
-      parameters:
-      - description: Transaction ID
-        in: body
-        name: txID
-        required: true
-        schema:
-          type: string
-      - description: DeX Member ID
-        in: body
-        name: memberId
-        required: true
-        schema:
-          type: string
-      - description: VS Code
-        in: body
-        name: vsCode
-        required: true
-        schema:
-          type: string
-      - description: Country Code
-        in: body
-        name: countryCode
-        required: true
-        schema:
-          type: string
-      - description: Currency Code
-        in: body
-        name: currencyCode
-        required: true
-        schema:
-          type: string
-      - description: Member Role
-        in: body
-        name: memberRole
-        required: true
-        schema:
-          type: string
-      - description: Wallet Address
-        in: body
-        name: walletAddress
-        required: true
-        schema:
-          type: string
-      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
-        in: body
-        name: txTime
-        required: true
-        schema:
-          type: string
-      - description: Member Level
-        in: body
-        name: memberLevel
-        schema:
-          type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/common.Response'
-        "400":
-          description: Incorrect arguments. Expecting 7 arguments
-          schema:
-            $ref: '#/definitions/common.Response'
-        "420":
-          description: Already registered
-          schema:
-            $ref: '#/definitions/common.Response'
-        "421":
-          description: Retrieve member error
-          schema:
-            $ref: '#/definitions/common.Response'
-        "422":
-          description: Invalid argument
-          schema:
-            $ref: '#/definitions/common.Response'
-        "452":
-          description: Duplicate transaction ID
-          schema:
-            $ref: '#/definitions/common.Response'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/common.Response'
-      summary: Register User
-      tags:
-      - transaction
   /transaction/rollback:
     post:
       consumes:
@@ -488,15 +301,13 @@ paths:
         required: true
         schema:
           type: string
-      - description: '1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes,
-          5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C,
-          9:CashOut'
+      - description: Must valued to 5, 5 means TxRollback
         in: body
         name: txFlag
         required: true
         schema:
           type: integer
-      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+      - description: Transaction time (2006-01-02T15:04:05.000Z)
         in: body
         name: txTime
         required: true
@@ -569,14 +380,13 @@ paths:
         schema:
           type: string
       - description: '1 : TxRemittanceW2W, 2: TxSellToken, 3: TxSellElmo, 4: TxChargeHes,
-          5: TxRollback, 6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C,
-          9:CashOut'
+          6: TxRemittanceW2C, 7: TxRemittanceC2W, 8: TxRemittanceC2C, 9:CashOut'
         in: body
         name: txFlag
         required: true
         schema:
           type: integer
-      - description: Transaction time (YYYY-MM-DD HH:MM:SS.SSS)
+      - description: Transaction time (2006-01-02T15:04:05.000Z)
         in: body
         name: txTime
         required: true
@@ -660,4 +470,119 @@ paths:
       summary: Transfer Coin
       tags:
       - transaction
+  /wallet:
+    post:
+      consumes:
+      - application/json
+      description: Registration of Wallet
+      parameters:
+      - description: Wallet ID
+        in: body
+        name: wallet_id
+        required: true
+        schema:
+          type: string
+      - description: Wallet Balance
+        in: body
+        name: balance
+        required: true
+        schema:
+          type: string
+      - description: User ID
+        in: body
+        name: user_id
+        required: true
+        schema:
+          type: string
+      - description: User Name
+        in: body
+        name: user_name
+        required: true
+        schema:
+          type: string
+      - description: Wallet status
+        in: body
+        name: wallet_status
+        required: true
+        schema:
+          type: string
+      - description: Created Date (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created
+        required: true
+        schema:
+          type: string
+      - description: Token ID
+        in: body
+        name: token_id
+        required: true
+        schema:
+          type: string
+      - description: Token Type
+        in: body
+        name: token_type
+        required: true
+        schema:
+          type: string
+      - description: Token Name
+        in: body
+        name: token_name
+        required: true
+        schema:
+          type: string
+      - description: Wallet Address
+        in: body
+        name: discount_wallet_id
+        schema:
+          type: string
+      - description: Discount Token Status
+        in: body
+        name: token_status
+        schema:
+          type: string
+      - description: Discount Activity Status
+        in: body
+        name: activity_status
+        schema:
+          type: string
+      - description: Discount Rate
+        in: body
+        name: discount_rate
+        schema:
+          type: string
+      - description: Discount Order Date (2006-01-02T15:04:05.000Z)
+        in: body
+        name: order_date
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/common.Response'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "420":
+          description: Already registered
+          schema:
+            $ref: '#/definitions/common.Response'
+        "421":
+          description: Retrieve member error
+          schema:
+            $ref: '#/definitions/common.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Register Wallet
+      tags:
+      - wallet
 swagger: "2.0"
