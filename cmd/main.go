@@ -143,7 +143,7 @@ func finalize() {
 // @contact.email syna@nuritelecom.com
 
 // @host txbooster:8080
-// @BasePath /api/v1
+// @BasePath /api/v2
 func main() {
 	runtime.GOMAXPROCS(runtime.NumCPU())
 

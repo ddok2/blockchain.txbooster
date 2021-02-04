@@ -13,6 +13,7 @@ import (
 	"blockchain.txbooster/blockchain"
 	"blockchain.txbooster/cmd/common"
 	_ "blockchain.txbooster/cmd/docs"
+	"blockchain.txbooster/model"
 	"blockchain.txbooster/queue"
 	"blockchain.txbooster/utils"
 	"github.com/gin-contrib/gzip"
@@ -76,6 +77,10 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 			v2.GET("/queue/count", getQueueSize)
 
 			v2.POST("/wallet", createWallet)
+
+			v2.POST("/user", createUser)
+			v2.PUT("/user", updateUser)
+
 			v2.POST("/issue", issueCoin)
 			v2.POST("/trade", transferCoin)
 			v2.POST("/trade/rollback", rollback)
@@ -85,6 +90,15 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 			{
 				discount.POST("/issue", issueDiscountToken)
 				discount.POST("/order", orderDiscountToken)
+			}
+
+			kiosk := v2.Group("/kiosk")
+			{
+				kiosk.POST("/", createKiosk)
+				kiosk.PUT("/", updateKiosk)
+				kiosk.POST("/contract", createKioskContract)
+				kiosk.PUT("/contract", updateKioskContract)
+
 			}
 
 			t := v2.Group("/test")
@@ -101,7 +115,7 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 
 // @Summary Issue Coin
 // @Description Issue Coin
-// @Tags transaction
+// @Tags issue
 // @Accept json
 // @Produce  json
 // @Param txID body string true "Transaction ID"
@@ -116,7 +130,7 @@ func SetupRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config
 // @Failure 452 {object} common.Response "Duplicate transaction ID"
 // @Failure 462 {object} common.Response "Incorrect balance"
 // @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/issuecoin [post]
+// @Router /issuecoin [post]
 func issueCoin(c *gin.Context) {
 	body := struct {
 		TxID          string `json:"txID"`
@@ -180,7 +194,7 @@ func issueCoin(c *gin.Context) {
 
 // @Summary Issue Discount Token
 // @Description Issue Discount Token
-// @Tags wallet
+// @Tags discount
 // @Accept json
 // @Produce json
 // @Param tx_id body string true "Transaction ID"
@@ -195,6 +209,7 @@ func issueCoin(c *gin.Context) {
 // @Failure 400 {object} common.Response "Incorrect arguments."
 // @Failure 452 {object} common.Response "Duplicate transaction ID"
 // @Failure 500 {object} common.Response "Internal server error"
+// @Router /discount/issue [post]
 func issueDiscountToken(c *gin.Context) {
 	b := struct {
 		TxId         string `json:"tx_id"`
@@ -264,7 +279,7 @@ func issueDiscountToken(c *gin.Context) {
 
 // @Summary Order Discount Token
 // @Description Order Discount Token
-// @Tags wallet
+// @Tags discount
 // @Accept json
 // @Produce json
 // @Param tx_id body string true "Transaction ID"
@@ -287,6 +302,7 @@ func issueDiscountToken(c *gin.Context) {
 // @Failure 400 {object} common.Response "Incorrect arguments."
 // @Failure 452 {object} common.Response "Duplicate transaction ID"
 // @Failure 500 {object} common.Response "Internal server error"
+// @Router /discount/order [post]
 func orderDiscountToken(c *gin.Context) {
 	b := struct {
 		TxId                  string `json:"tx_id"`
@@ -363,6 +379,141 @@ func orderDiscountToken(c *gin.Context) {
 	}
 	code, _ := strconv.Atoi(response)
 	c.JSON(code, gin.H{"status": response, "message": "error"})
+}
+
+// @Summary Create User
+// @Description Create User
+// @Tags user
+// @Accept json
+// @Produce json
+// @Param user_id body string true "User ID"
+// @Param email_address body string true "Email Address"
+// @Param email_verified body string true "Email Verified"
+// @Param password body string true "Password"
+// @Param first_name body string false "First Name"
+// @Param last_name body string false "Last Name"
+// @Param card_id body string false "Card ID"
+// @Param cert_id body string false "Cert ID"
+// @Param profile_file_path body string false "Profile File Path"
+// @Param role body string false "Role"
+// @Param gender body string false "Gender"
+// @Param country body string false "Country"
+// @Param state body string false "State"
+// @Param city body string false "City"
+// @Param street_address body string false "Street Address"
+// @Param detail_address body string false "Detail Address"
+// @Param post_code body string false "Post Code"
+// @Param birthday body string false "Birthday"
+// @Param birth_place body string false "Birth Place"
+// @Param status body string false "Status"
+// @Param kyc_code body string false "KYC Code"
+// @Param type body string false "Type"
+// @Param company_id body string false "Company ID"
+// @Param creator_id body string false "Creator ID"
+// @Param created_time body string true "Created Time (2006-01-02T15:04:05.000Z)"
+// @Success 201 {object} model.User "Created"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 500 {object} common.Response "Internal server error"
+// @Router /user [post]
+func createUser(c *gin.Context) {
+	body := &model.User{}
+
+	if err := c.BindJSON(body); err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"message": err.Error()})
+		return
+	}
+
+	raw := body.ToArrayString()
+	logger.Infof("[createUser] req: %v", raw)
+
+	res, err := fSetup.SingleInvoke("createUser", raw)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusInternalServerError,
+			gin.H{"message": err.Error()})
+		return
+	}
+
+	logger.Infof("[createUser] res: %v", res)
+
+	resJson := &model.User{}
+	if err = json.Unmarshal([]byte(res), resJson); err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusCreated, res)
+		return
+	}
+	c.JSON(http.StatusCreated, resJson)
+}
+
+// @Summary Update User
+// @Description Update User
+// @Tags user
+// @Accept json
+// @Produce json
+// @Param user_id body string true "User ID"
+// @Param email_address body string true "Email Address"
+// @Param email_verified body string true "Email Verified"
+// @Param password body string true "Password"
+// @Param first_name body string false "First Name"
+// @Param last_name body string false "Last Name"
+// @Param card_id body string false "Card ID"
+// @Param cert_id body string false "Cert ID"
+// @Param profile_file_path body string false "Profile File Path"
+// @Param role body string false "Role"
+// @Param gender body string false "Gender"
+// @Param country body string false "Country"
+// @Param state body string false "State"
+// @Param city body string false "City"
+// @Param street_address body string false "Street Address"
+// @Param detail_address body string false "Detail Address"
+// @Param post_code body string false "Post Code"
+// @Param birthday body string false "Birthday"
+// @Param birth_place body string false "Birth Place"
+// @Param status body string false "Status"
+// @Param kyc_code body string false "KYC Code"
+// @Param type body string false "Type"
+// @Param company_id body string false "Company ID"
+// @Param creator_id body string false "Creator ID"
+// @Param created_time body string true "Created Time (2006-01-02T15:04:05.000Z)"
+// @Success 201 {object} model.User "Created"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 500 {object} common.Response "Internal server error"
+// @Router /user [put]
+func updateUser(c *gin.Context) {
+	body := &model.User{}
+	if err := c.BindJSON(body); err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"message": err.Error()})
+		return
+	}
+
+	raw := body.ToArrayString()
+	logger.Infof("[updateUser] req: %v", raw)
+
+	res, err := fSetup.SingleInvoke("updateUser", raw)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusInternalServerError,
+			gin.H{"message": err.Error()})
+		return
+	}
+
+	logger.Infof("[updateUser] res: %v", res)
+
+	resJson := &model.User{}
+	if err = json.Unmarshal([]byte(res), resJson); err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusOK, res)
+		return
+	}
+	c.JSON(http.StatusOK, resJson)
 }
 
 // @Summary Register Wallet
@@ -484,7 +635,7 @@ func createWallet(c *gin.Context) {
 
 // @Summary Transfer Coin
 // @Description Transfer coin from sender account to receiver account
-// @Tags transaction
+// @Tags trade
 // @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
@@ -514,7 +665,7 @@ func createWallet(c *gin.Context) {
 // @Failure 460 {object} common.Response "Incorrect sender balance"
 // @Failure 461 {object} common.Response "Incorrect receiver balance"
 // @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/transfercoin [post]
+// @Router /trade [post]
 func transferCoin(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
 	res := common.Response{
@@ -597,7 +748,7 @@ func transferCoin(c *gin.Context) {
 
 // @Summary Payment
 // @Description payment
-// @Tags transaction
+// @Tags payment
 // @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
@@ -627,7 +778,7 @@ func transferCoin(c *gin.Context) {
 // @Failure 460 {object} common.Response "Incorrect sender balance"
 // @Failure 461 {object} common.Response "Incorrect receiver balance"
 // @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/payment [post]
+// @Router /payment [post]
 func payment(c *gin.Context) {
 	uuidStr := uuid.Must(uuid.NewUUID()).String()
 	adminWalletId := config.Dex.AdminWalletId
@@ -707,7 +858,7 @@ func payment(c *gin.Context) {
 
 // @Summary Rollback
 // @Description Rollback
-// @Tags transaction
+// @Tags trade
 // @Accept json
 // @Produce json
 // @Param txID body string true "Transaction ID"
@@ -721,7 +872,7 @@ func payment(c *gin.Context) {
 // @Success 200 {object} common.Response "OK"
 // @Failure 400 {object} common.Response "Incorrect arguments. Expecting 10 arguments"
 // @Failure 500 {object} common.Response "Internal server error"
-// @Router /transaction/rollback [post]
+// @Router /trade/rollback [post]
 func rollback(c *gin.Context) {
 	res := common.Response{
 		Status: http.StatusOK,
@@ -798,6 +949,258 @@ func rollback(c *gin.Context) {
 	}
 	c.JSON(res.Status, res)
 	return
+}
+
+// @Summary Create Kiosk
+// @Description Create Kiosk
+// @Tags kiosk
+// @Accept json
+// @Produce json
+// @Param kiosk_id body string true "Kiosk ID"
+// @Param model_id body string true "Model ID"
+// @Param controller_id body string true "Controller ID"
+// @Param status body string true "Kiosk Status"
+// @Param created body string true "Created Time (2006-01-02T15:04:05.000Z)"
+// @Param status_date body string true "Status Date (2006-01-02)"
+// @Success 201 {object} model.Kiosk "Created"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 500 {object} common.Response "Internal server error"
+// @Router /kiosk [post]
+func createKiosk(c *gin.Context) {
+	body := new(model.Kiosk)
+
+	err := c.BindJSON(body)
+	if err != nil {
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	raw, err := body.ToArrayRawString()
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"message": err.Error()})
+		return
+	}
+
+	logger.Infof("[createKiosk] req: %v", raw)
+
+	res, err := fSetup.SingleInvoke("createKiosk", raw)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusInternalServerError,
+			gin.H{"message": err.Error()})
+		return
+	}
+
+	logger.Infof("[createKiosk] res: %v", res)
+
+	resJson := &model.KioskResponse{}
+	err = json.Unmarshal([]byte(res), resJson)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusCreated, res)
+		return
+	}
+	c.JSON(http.StatusCreated, resJson)
+}
+
+// @Summary Update Kiosk
+// @Description Update Kiosk
+// @Tags kiosk
+// @Accept json
+// @Produce json
+// @Param kiosk_id body string true "Kiosk ID"
+// @Param model_id body string true "Model ID"
+// @Param controller_id body string true "Controller ID"
+// @Param status body string true "Kiosk Status"
+// @Param created body string true "Created Time (2006-01-02T15:04:05.000Z)"
+// @Param status_date body string true "Status Date (2006-01-02)"
+// @Success 201 {object} model.Kiosk "Created"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 500 {object} common.Response "Internal server error"
+// @Router /kiosk [put]
+func updateKiosk(c *gin.Context) {
+	body := &model.Kiosk{}
+	if err := c.BindJSON(body); err != nil {
+		logger.Error(err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	raw, err := body.ToArrayRawString()
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"message": err.Error()})
+		return
+	}
+
+	logger.Infof("[updateKiosk] req: %v", raw)
+
+	res, err := fSetup.SingleInvoke("updateKiosk", raw)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusInternalServerError,
+			gin.H{"message": err.Error()})
+		return
+	}
+	logger.Infof("[updateKiosk] res: %v", res)
+
+	resJson := &model.KioskResponse{}
+	if err = json.Unmarshal([]byte(res), resJson); err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusOK, res)
+		return
+	}
+	c.JSON(http.StatusOK, resJson)
+}
+
+// @Summary Create Kiosk Contract
+// @Description Create Kiosk Contract
+// @Tags kiosk
+// @Accept json
+// @Produce json
+// @Param contract_code body string true "Kiosk Contract Code"
+// @Param kiosk_id body string true "Kiosk ID"
+// @Param region body string false "Region"
+// @Param file_name body string false "File Name"
+// @Param file_path body string false "File Path"
+// @Param commission body string false "Commission"
+// @Param sale_price body string false "Sale Price"
+// @Param sale_date body string false "Sale Date"
+// @Param owner_id body string false "Owner ID"
+// @Param owner_name body string false "Owner Name"
+// @Param owner_phone_no body string false "Owner Phone Number"
+// @Param owner_wallet_id body string false "Owner Wallet ID"
+// @Param operator_id body string false "Operator ID"
+// @Param operator_name body string false "Operator Name"
+// @Param operator_phone_no body string false "Operator Phone Number"
+// @Param operator_wallet_id body string false "Operator Wallet ID"
+// @Param type body string true "Kiosk Contract Type"
+// @Param status body string true "Kiosk Contract Status"
+// @Param created body string true "Created Time (2006-01-02T15:04:05.000Z)"
+// @Param creator_id body string false "Creator ID"
+// @Param creator_name body string false "Creator Name"
+// @Param updated body string true "Update Date (2006-01-02T15:04:05.000Z)"
+// @Param updater_id body string false "Updater ID"
+// @Param updater_name body string false "Updater Name"
+// @Param reason body string true "Update Reason"
+// @Success 201 {object} model.KioskContract "Created"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 500 {object} common.Response "Internal server error"
+// @Router /kiosk/contract [post]
+func createKioskContract(c *gin.Context) {
+	body := &model.KioskContract{}
+	if err := c.BindJSON(body); err != nil {
+		logger.Error(err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+
+	raw, err := body.ToArrayRawString()
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"message": err.Error()})
+		return
+
+	}
+	logger.Infof("[createKioskContract] req: %v", raw)
+
+	res, err := fSetup.SingleInvoke("createKioskContract", raw)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusInternalServerError,
+			gin.H{"message": err.Error()})
+		return
+	}
+	logger.Infof("[createKioskContract] res: %v", res)
+
+	resJson := &model.KioskContractResponse{}
+	if err = json.Unmarshal([]byte(res), resJson); err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusOK, res)
+		return
+	}
+	c.JSON(http.StatusCreated, resJson)
+}
+
+// @Summary Update Kiosk Contract
+// @Description Update Kiosk Contract
+// @Tags kiosk
+// @Accept json
+// @Produce json
+// @Param contract_code body string true "Kiosk Contract Code"
+// @Param kiosk_id body string true "Kiosk ID"
+// @Param region body string false "Region"
+// @Param file_name body string false "File Name"
+// @Param file_path body string false "File Path"
+// @Param commission body string false "Commission"
+// @Param sale_price body string false "Sale Price"
+// @Param sale_date body string false "Sale Date"
+// @Param owner_id body string false "Owner ID"
+// @Param owner_name body string false "Owner Name"
+// @Param owner_phone_no body string false "Owner Phone Number"
+// @Param owner_wallet_id body string false "Owner Wallet ID"
+// @Param operator_id body string false "Operator ID"
+// @Param operator_name body string false "Operator Name"
+// @Param operator_phone_no body string false "Operator Phone Number"
+// @Param operator_wallet_id body string false "Operator Wallet ID"
+// @Param type body string true "Kiosk Contract Type"
+// @Param status body string true "Kiosk Contract Status"
+// @Param created body string true "Created Time (2006-01-02T15:04:05.000Z)"
+// @Param creator_id body string false "Creator ID"
+// @Param creator_name body string false "Creator Name"
+// @Param updated body string true "Update Date (2006-01-02T15:04:05.000Z)"
+// @Param updater_id body string false "Updater ID"
+// @Param updater_name body string false "Updater Name"
+// @Param reason body string true "Update Reason"
+// @Success 200 {object} model.KioskContract "OK"
+// @Failure 400 {object} common.Response "Incorrect arguments."
+// @Failure 500 {object} common.Response "Internal server error"
+// @Router /kiosk/contract [put]
+func updateKioskContract(c *gin.Context) {
+	body := &model.KioskContract{}
+	if err := c.BindJSON(body); err != nil {
+		logger.Error(err.Error())
+		c.Status(http.StatusBadRequest)
+		return
+	}
+	raw, err := body.ToArrayRawString()
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"message": err.Error()})
+		return
+
+	}
+	logger.Infof("[updateKioskContract] req: %v", raw)
+
+	res, err := fSetup.SingleInvoke("updateKioskContract", raw)
+	if err != nil {
+		logger.Error(err.Error())
+		c.JSON(
+			http.StatusInternalServerError,
+			gin.H{"message": err.Error()})
+		return
+	}
+	logger.Infof("[updateKioskContract] res: %v", res)
+
+	resJson := &model.KioskContractResponse{}
+	if err = json.Unmarshal([]byte(res), resJson); err != nil {
+		logger.Error(err.Error())
+		c.JSON(http.StatusOK, res)
+		return
+	}
+	c.JSON(http.StatusOK, resJson)
 }
 
 func root(c *gin.Context) {

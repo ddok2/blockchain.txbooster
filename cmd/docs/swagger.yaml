@@ -1,4 +1,4 @@
-basePath: /api/v1
+basePath: /api/v2
 definitions:
   common.QueueStatus:
     properties:
@@ -25,6 +25,127 @@ definitions:
           $ref: '#/definitions/common.QueueStatus'
         type: array
     type: object
+  model.Kiosk:
+    properties:
+      controller_id:
+        type: string
+      created:
+        type: string
+      kiosk_id:
+        type: string
+      model_id:
+        type: string
+      status:
+        type: string
+      status_date:
+        type: string
+    type: object
+  model.KioskContract:
+    properties:
+      commission:
+        type: string
+      contract_code:
+        type: string
+      created:
+        type: string
+      creator_id:
+        type: string
+      creator_name:
+        type: string
+      file_name:
+        type: string
+      file_path:
+        type: string
+      kiosk_id:
+        type: string
+      operator_id:
+        type: string
+      operator_name:
+        type: string
+      operator_phone_no:
+        type: string
+      operator_wallet_id:
+        type: string
+      owner_id:
+        type: string
+      owner_name:
+        type: string
+      owner_phone_no:
+        type: string
+      owner_wallet_id:
+        type: string
+      reason:
+        type: string
+      region:
+        type: string
+      sale_date:
+        type: string
+      sale_price:
+        type: string
+      status:
+        type: string
+      type:
+        type: string
+      updated:
+        type: string
+      updater_id:
+        type: string
+      updater_name:
+        type: string
+    type: object
+  model.User:
+    properties:
+      birth_place:
+        type: string
+      birthday:
+        type: string
+      card_id:
+        type: string
+      cert_id:
+        type: string
+      city:
+        type: string
+      company_id:
+        type: string
+      country:
+        type: string
+      created_time:
+        type: string
+      creator_id:
+        type: string
+      detail_address:
+        type: string
+      email_address:
+        type: string
+      email_verified:
+        type: string
+      first_name:
+        type: string
+      gender:
+        type: string
+      kyc_code:
+        type: string
+      last_name:
+        type: string
+      password:
+        type: string
+      post_code:
+        type: string
+      profile_file_path:
+        type: string
+      role:
+        type: string
+      state:
+        type: string
+      status:
+        type: string
+      street_address:
+        type: string
+      type:
+        type: string
+      user_id:
+        type: string
+    type: object
 host: txbooster:8080
 info:
   contact:
@@ -36,22 +157,205 @@ info:
   title: NURI Blockchain TxBooster REST API
   version: "1.0"
 paths:
-  /queue/count:
-    get:
+  /discount/issue:
+    post:
       consumes:
-      - application/x-www-form-urlencoded
-      description: Get active queues' size
+      - application/json
+      description: Issue Discount Token
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: tx_id
+        required: true
+        schema:
+          type: string
+      - description: Token ID
+        in: body
+        name: token_id
+        required: true
+        schema:
+          type: string
+      - description: Issuer Wallet ID
+        in: body
+        name: issuer_id
+        required: true
+        schema:
+          type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: Maturity date
+        in: body
+        name: maturity_date
+        required: true
+        schema:
+          type: string
+      - description: Discount Token Rate
+        in: body
+        name: discount_rate
+        required: true
+        schema:
+          type: string
+      - description: Discount Wallet ID
+        in: body
+        name: dt_wallet_id
+        required: true
+        schema:
+          type: string
+      - description: Transaction Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: tx_time
+        schema:
+          type: string
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/common.ResponseQueueSize'
-      summary: Get Active Queue Size
+            $ref: '#/definitions/common.Response'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Issue Discount Token
       tags:
-      - queue
-  /transaction/issuecoin:
+      - discount
+  /discount/order:
+    post:
+      consumes:
+      - application/json
+      description: Order Discount Token
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: tx_id
+        required: true
+        schema:
+          type: string
+      - description: Buyer Wallet ID
+        in: body
+        name: buyer_wallet_address
+        required: true
+        schema:
+          type: string
+      - description: Buyer Balance
+        in: body
+        name: buyer_balance
+        required: true
+        schema:
+          type: string
+      - description: Buyer Discount Wallet ID
+        in: body
+        name: buyer_dt_wallet_id
+        required: true
+        schema:
+          type: string
+      - description: Buyer Discount Balance
+        in: body
+        name: buyer_dt_wallet_balance
+        required: true
+        schema:
+          type: string
+      - description: Seller Wallet ID
+        in: body
+        name: seller_wallet_address
+        required: true
+        schema:
+          type: string
+      - description: Seller Balance
+        in: body
+        name: seller_balance
+        required: true
+        schema:
+          type: string
+      - description: Seller Discount Wallet ID
+        in: body
+        name: seller_dt_wallet_id
+        required: true
+        schema:
+          type: string
+      - description: Seller Discount Wallet Balance
+        in: body
+        name: seller_dt_wallet_balance
+        required: true
+        schema:
+          type: string
+      - description: Token ID
+        in: body
+        name: token_id
+        required: true
+        schema:
+          type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: Discount Token Rate
+        in: body
+        name: discount_rate
+        required: true
+        schema:
+          type: string
+      - description: Fee
+        in: body
+        name: fee
+        required: true
+        schema:
+          type: string
+      - description: Payment Method
+        in: body
+        name: payment_method
+        required: true
+        schema:
+          type: string
+      - description: Price
+        in: body
+        name: price
+        required: true
+        schema:
+          type: string
+      - description: Transaction Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: tx_time
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/common.Response'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "452":
+          description: Duplicate transaction ID
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Order Discount Token
+      tags:
+      - discount
+  /issuecoin:
     post:
       consumes:
       - application/json
@@ -119,8 +423,438 @@ paths:
             $ref: '#/definitions/common.Response'
       summary: Issue Coin
       tags:
-      - transaction
-  /transaction/payment:
+      - issue
+  /kiosk:
+    post:
+      consumes:
+      - application/json
+      description: Create Kiosk
+      parameters:
+      - description: Kiosk ID
+        in: body
+        name: kiosk_id
+        required: true
+        schema:
+          type: string
+      - description: Model ID
+        in: body
+        name: model_id
+        required: true
+        schema:
+          type: string
+      - description: Controller ID
+        in: body
+        name: controller_id
+        required: true
+        schema:
+          type: string
+      - description: Kiosk Status
+        in: body
+        name: status
+        required: true
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created
+        required: true
+        schema:
+          type: string
+      - description: Status Date (2006-01-02)
+        in: body
+        name: status_date
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Kiosk'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Create Kiosk
+      tags:
+      - kiosk
+    put:
+      consumes:
+      - application/json
+      description: Update Kiosk
+      parameters:
+      - description: Kiosk ID
+        in: body
+        name: kiosk_id
+        required: true
+        schema:
+          type: string
+      - description: Model ID
+        in: body
+        name: model_id
+        required: true
+        schema:
+          type: string
+      - description: Controller ID
+        in: body
+        name: controller_id
+        required: true
+        schema:
+          type: string
+      - description: Kiosk Status
+        in: body
+        name: status
+        required: true
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created
+        required: true
+        schema:
+          type: string
+      - description: Status Date (2006-01-02)
+        in: body
+        name: status_date
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Kiosk'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Update Kiosk
+      tags:
+      - kiosk
+  /kiosk/contract:
+    post:
+      consumes:
+      - application/json
+      description: Create Kiosk Contract
+      parameters:
+      - description: Kiosk Contract Code
+        in: body
+        name: contract_code
+        required: true
+        schema:
+          type: string
+      - description: Kiosk ID
+        in: body
+        name: kiosk_id
+        required: true
+        schema:
+          type: string
+      - description: Region
+        in: body
+        name: region
+        schema:
+          type: string
+      - description: File Name
+        in: body
+        name: file_name
+        schema:
+          type: string
+      - description: File Path
+        in: body
+        name: file_path
+        schema:
+          type: string
+      - description: Commission
+        in: body
+        name: commission
+        schema:
+          type: string
+      - description: Sale Price
+        in: body
+        name: sale_price
+        schema:
+          type: string
+      - description: Sale Date
+        in: body
+        name: sale_date
+        schema:
+          type: string
+      - description: Owner ID
+        in: body
+        name: owner_id
+        schema:
+          type: string
+      - description: Owner Name
+        in: body
+        name: owner_name
+        schema:
+          type: string
+      - description: Owner Phone Number
+        in: body
+        name: owner_phone_no
+        schema:
+          type: string
+      - description: Owner Wallet ID
+        in: body
+        name: owner_wallet_id
+        schema:
+          type: string
+      - description: Operator ID
+        in: body
+        name: operator_id
+        schema:
+          type: string
+      - description: Operator Name
+        in: body
+        name: operator_name
+        schema:
+          type: string
+      - description: Operator Phone Number
+        in: body
+        name: operator_phone_no
+        schema:
+          type: string
+      - description: Operator Wallet ID
+        in: body
+        name: operator_wallet_id
+        schema:
+          type: string
+      - description: Kiosk Contract Type
+        in: body
+        name: type
+        required: true
+        schema:
+          type: string
+      - description: Kiosk Contract Status
+        in: body
+        name: status
+        required: true
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created
+        required: true
+        schema:
+          type: string
+      - description: Creator ID
+        in: body
+        name: creator_id
+        schema:
+          type: string
+      - description: Creator Name
+        in: body
+        name: creator_name
+        schema:
+          type: string
+      - description: Update Date (2006-01-02T15:04:05.000Z)
+        in: body
+        name: updated
+        required: true
+        schema:
+          type: string
+      - description: Updater ID
+        in: body
+        name: updater_id
+        schema:
+          type: string
+      - description: Updater Name
+        in: body
+        name: updater_name
+        schema:
+          type: string
+      - description: Update Reason
+        in: body
+        name: reason
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.KioskContract'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Create Kiosk Contract
+      tags:
+      - kiosk
+    put:
+      consumes:
+      - application/json
+      description: Update Kiosk Contract
+      parameters:
+      - description: Kiosk Contract Code
+        in: body
+        name: contract_code
+        required: true
+        schema:
+          type: string
+      - description: Kiosk ID
+        in: body
+        name: kiosk_id
+        required: true
+        schema:
+          type: string
+      - description: Region
+        in: body
+        name: region
+        schema:
+          type: string
+      - description: File Name
+        in: body
+        name: file_name
+        schema:
+          type: string
+      - description: File Path
+        in: body
+        name: file_path
+        schema:
+          type: string
+      - description: Commission
+        in: body
+        name: commission
+        schema:
+          type: string
+      - description: Sale Price
+        in: body
+        name: sale_price
+        schema:
+          type: string
+      - description: Sale Date
+        in: body
+        name: sale_date
+        schema:
+          type: string
+      - description: Owner ID
+        in: body
+        name: owner_id
+        schema:
+          type: string
+      - description: Owner Name
+        in: body
+        name: owner_name
+        schema:
+          type: string
+      - description: Owner Phone Number
+        in: body
+        name: owner_phone_no
+        schema:
+          type: string
+      - description: Owner Wallet ID
+        in: body
+        name: owner_wallet_id
+        schema:
+          type: string
+      - description: Operator ID
+        in: body
+        name: operator_id
+        schema:
+          type: string
+      - description: Operator Name
+        in: body
+        name: operator_name
+        schema:
+          type: string
+      - description: Operator Phone Number
+        in: body
+        name: operator_phone_no
+        schema:
+          type: string
+      - description: Operator Wallet ID
+        in: body
+        name: operator_wallet_id
+        schema:
+          type: string
+      - description: Kiosk Contract Type
+        in: body
+        name: type
+        required: true
+        schema:
+          type: string
+      - description: Kiosk Contract Status
+        in: body
+        name: status
+        required: true
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created
+        required: true
+        schema:
+          type: string
+      - description: Creator ID
+        in: body
+        name: creator_id
+        schema:
+          type: string
+      - description: Creator Name
+        in: body
+        name: creator_name
+        schema:
+          type: string
+      - description: Update Date (2006-01-02T15:04:05.000Z)
+        in: body
+        name: updated
+        required: true
+        schema:
+          type: string
+      - description: Updater ID
+        in: body
+        name: updater_id
+        schema:
+          type: string
+      - description: Updater Name
+        in: body
+        name: updater_name
+        schema:
+          type: string
+      - description: Update Reason
+        in: body
+        name: reason
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.KioskContract'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Update Kiosk Contract
+      tags:
+      - kiosk
+  /payment:
     post:
       consumes:
       - application/json
@@ -258,80 +992,23 @@ paths:
             $ref: '#/definitions/common.Response'
       summary: Payment
       tags:
-      - transaction
-  /transaction/rollback:
-    post:
+      - payment
+  /queue/count:
+    get:
       consumes:
-      - application/json
-      description: Rollback
-      parameters:
-      - description: Transaction ID
-        in: body
-        name: txID
-        required: true
-        schema:
-          type: string
-      - description: Sender Wallet Address
-        in: body
-        name: senderWalletAddress
-        required: true
-        schema:
-          type: string
-      - description: Receiver Wallet Address
-        in: body
-        name: receiverWalletAddress
-        required: true
-        schema:
-          type: string
-      - description: Amount
-        in: body
-        name: amount
-        required: true
-        schema:
-          type: string
-      - description: Fee
-        in: body
-        name: fee
-        required: true
-        schema:
-          type: string
-      - description: Fee To Go(Admin Account/Wallet Address)
-        in: body
-        name: feeToGo
-        required: true
-        schema:
-          type: string
-      - description: Must valued to 5, 5 means TxRollback
-        in: body
-        name: txFlag
-        required: true
-        schema:
-          type: integer
-      - description: Transaction time (2006-01-02T15:04:05.000Z)
-        in: body
-        name: txTime
-        required: true
-        schema:
-          type: string
+      - application/x-www-form-urlencoded
+      description: Get active queues' size
       produces:
       - application/json
       responses:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/common.Response'
-        "400":
-          description: Incorrect arguments. Expecting 10 arguments
-          schema:
-            $ref: '#/definitions/common.Response'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/common.Response'
-      summary: Rollback
+            $ref: '#/definitions/common.ResponseQueueSize'
+      summary: Get Active Queue Size
       tags:
-      - transaction
-  /transaction/transfercoin:
+      - queue
+  /trade:
     post:
       consumes:
       - application/json
@@ -469,7 +1146,386 @@ paths:
             $ref: '#/definitions/common.Response'
       summary: Transfer Coin
       tags:
-      - transaction
+      - trade
+  /trade/rollback:
+    post:
+      consumes:
+      - application/json
+      description: Rollback
+      parameters:
+      - description: Transaction ID
+        in: body
+        name: txID
+        required: true
+        schema:
+          type: string
+      - description: Sender Wallet Address
+        in: body
+        name: senderWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Receiver Wallet Address
+        in: body
+        name: receiverWalletAddress
+        required: true
+        schema:
+          type: string
+      - description: Amount
+        in: body
+        name: amount
+        required: true
+        schema:
+          type: string
+      - description: Fee
+        in: body
+        name: fee
+        required: true
+        schema:
+          type: string
+      - description: Fee To Go(Admin Account/Wallet Address)
+        in: body
+        name: feeToGo
+        required: true
+        schema:
+          type: string
+      - description: Must valued to 5, 5 means TxRollback
+        in: body
+        name: txFlag
+        required: true
+        schema:
+          type: integer
+      - description: Transaction time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: txTime
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/common.Response'
+        "400":
+          description: Incorrect arguments. Expecting 10 arguments
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Rollback
+      tags:
+      - trade
+  /user:
+    post:
+      consumes:
+      - application/json
+      description: Create User
+      parameters:
+      - description: User ID
+        in: body
+        name: user_id
+        required: true
+        schema:
+          type: string
+      - description: Email Address
+        in: body
+        name: email_address
+        required: true
+        schema:
+          type: string
+      - description: Email Verified
+        in: body
+        name: email_verified
+        required: true
+        schema:
+          type: string
+      - description: Password
+        in: body
+        name: password
+        required: true
+        schema:
+          type: string
+      - description: First Name
+        in: body
+        name: first_name
+        schema:
+          type: string
+      - description: Last Name
+        in: body
+        name: last_name
+        schema:
+          type: string
+      - description: Card ID
+        in: body
+        name: card_id
+        schema:
+          type: string
+      - description: Cert ID
+        in: body
+        name: cert_id
+        schema:
+          type: string
+      - description: Profile File Path
+        in: body
+        name: profile_file_path
+        schema:
+          type: string
+      - description: Role
+        in: body
+        name: role
+        schema:
+          type: string
+      - description: Gender
+        in: body
+        name: gender
+        schema:
+          type: string
+      - description: Country
+        in: body
+        name: country
+        schema:
+          type: string
+      - description: State
+        in: body
+        name: state
+        schema:
+          type: string
+      - description: City
+        in: body
+        name: city
+        schema:
+          type: string
+      - description: Street Address
+        in: body
+        name: street_address
+        schema:
+          type: string
+      - description: Detail Address
+        in: body
+        name: detail_address
+        schema:
+          type: string
+      - description: Post Code
+        in: body
+        name: post_code
+        schema:
+          type: string
+      - description: Birthday
+        in: body
+        name: birthday
+        schema:
+          type: string
+      - description: Birth Place
+        in: body
+        name: birth_place
+        schema:
+          type: string
+      - description: Status
+        in: body
+        name: status
+        schema:
+          type: string
+      - description: KYC Code
+        in: body
+        name: kyc_code
+        schema:
+          type: string
+      - description: Type
+        in: body
+        name: type
+        schema:
+          type: string
+      - description: Company ID
+        in: body
+        name: company_id
+        schema:
+          type: string
+      - description: Creator ID
+        in: body
+        name: creator_id
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created_time
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.User'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Create User
+      tags:
+      - user
+    put:
+      consumes:
+      - application/json
+      description: Update User
+      parameters:
+      - description: User ID
+        in: body
+        name: user_id
+        required: true
+        schema:
+          type: string
+      - description: Email Address
+        in: body
+        name: email_address
+        required: true
+        schema:
+          type: string
+      - description: Email Verified
+        in: body
+        name: email_verified
+        required: true
+        schema:
+          type: string
+      - description: Password
+        in: body
+        name: password
+        required: true
+        schema:
+          type: string
+      - description: First Name
+        in: body
+        name: first_name
+        schema:
+          type: string
+      - description: Last Name
+        in: body
+        name: last_name
+        schema:
+          type: string
+      - description: Card ID
+        in: body
+        name: card_id
+        schema:
+          type: string
+      - description: Cert ID
+        in: body
+        name: cert_id
+        schema:
+          type: string
+      - description: Profile File Path
+        in: body
+        name: profile_file_path
+        schema:
+          type: string
+      - description: Role
+        in: body
+        name: role
+        schema:
+          type: string
+      - description: Gender
+        in: body
+        name: gender
+        schema:
+          type: string
+      - description: Country
+        in: body
+        name: country
+        schema:
+          type: string
+      - description: State
+        in: body
+        name: state
+        schema:
+          type: string
+      - description: City
+        in: body
+        name: city
+        schema:
+          type: string
+      - description: Street Address
+        in: body
+        name: street_address
+        schema:
+          type: string
+      - description: Detail Address
+        in: body
+        name: detail_address
+        schema:
+          type: string
+      - description: Post Code
+        in: body
+        name: post_code
+        schema:
+          type: string
+      - description: Birthday
+        in: body
+        name: birthday
+        schema:
+          type: string
+      - description: Birth Place
+        in: body
+        name: birth_place
+        schema:
+          type: string
+      - description: Status
+        in: body
+        name: status
+        schema:
+          type: string
+      - description: KYC Code
+        in: body
+        name: kyc_code
+        schema:
+          type: string
+      - description: Type
+        in: body
+        name: type
+        schema:
+          type: string
+      - description: Company ID
+        in: body
+        name: company_id
+        schema:
+          type: string
+      - description: Creator ID
+        in: body
+        name: creator_id
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created_time
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.User'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Update User
+      tags:
+      - user
   /wallet:
     post:
       consumes:
