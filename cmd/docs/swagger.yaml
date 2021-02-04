@@ -93,6 +93,59 @@ definitions:
       updater_name:
         type: string
     type: object
+  model.User:
+    properties:
+      birth_place:
+        type: string
+      birthday:
+        type: string
+      card_id:
+        type: string
+      cert_id:
+        type: string
+      city:
+        type: string
+      company_id:
+        type: string
+      country:
+        type: string
+      created_time:
+        type: string
+      creator_id:
+        type: string
+      detail_address:
+        type: string
+      email_address:
+        type: string
+      email_verified:
+        type: string
+      first_name:
+        type: string
+      gender:
+        type: string
+      kyc_code:
+        type: string
+      last_name:
+        type: string
+      password:
+        type: string
+      post_code:
+        type: string
+      profile_file_path:
+        type: string
+      role:
+        type: string
+      state:
+        type: string
+      status:
+        type: string
+      street_address:
+        type: string
+      type:
+        type: string
+      user_id:
+        type: string
+    type: object
 host: txbooster:8080
 info:
   contact:
@@ -1166,6 +1219,313 @@ paths:
       summary: Rollback
       tags:
       - trade
+  /user:
+    post:
+      consumes:
+      - application/json
+      description: Create User
+      parameters:
+      - description: User ID
+        in: body
+        name: user_id
+        required: true
+        schema:
+          type: string
+      - description: Email Address
+        in: body
+        name: email_address
+        required: true
+        schema:
+          type: string
+      - description: Email Verified
+        in: body
+        name: email_verified
+        required: true
+        schema:
+          type: string
+      - description: Password
+        in: body
+        name: password
+        required: true
+        schema:
+          type: string
+      - description: First Name
+        in: body
+        name: first_name
+        schema:
+          type: string
+      - description: Last Name
+        in: body
+        name: last_name
+        schema:
+          type: string
+      - description: Card ID
+        in: body
+        name: card_id
+        schema:
+          type: string
+      - description: Cert ID
+        in: body
+        name: cert_id
+        schema:
+          type: string
+      - description: Profile File Path
+        in: body
+        name: profile_file_path
+        schema:
+          type: string
+      - description: Role
+        in: body
+        name: role
+        schema:
+          type: string
+      - description: Gender
+        in: body
+        name: gender
+        schema:
+          type: string
+      - description: Country
+        in: body
+        name: country
+        schema:
+          type: string
+      - description: State
+        in: body
+        name: state
+        schema:
+          type: string
+      - description: City
+        in: body
+        name: city
+        schema:
+          type: string
+      - description: Street Address
+        in: body
+        name: street_address
+        schema:
+          type: string
+      - description: Detail Address
+        in: body
+        name: detail_address
+        schema:
+          type: string
+      - description: Post Code
+        in: body
+        name: post_code
+        schema:
+          type: string
+      - description: Birthday
+        in: body
+        name: birthday
+        schema:
+          type: string
+      - description: Birth Place
+        in: body
+        name: birth_place
+        schema:
+          type: string
+      - description: Status
+        in: body
+        name: status
+        schema:
+          type: string
+      - description: KYC Code
+        in: body
+        name: kyc_code
+        schema:
+          type: string
+      - description: Type
+        in: body
+        name: type
+        schema:
+          type: string
+      - description: Company ID
+        in: body
+        name: company_id
+        schema:
+          type: string
+      - description: Creator ID
+        in: body
+        name: creator_id
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created_time
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.User'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Create User
+      tags:
+      - user
+    put:
+      consumes:
+      - application/json
+      description: Update User
+      parameters:
+      - description: User ID
+        in: body
+        name: user_id
+        required: true
+        schema:
+          type: string
+      - description: Email Address
+        in: body
+        name: email_address
+        required: true
+        schema:
+          type: string
+      - description: Email Verified
+        in: body
+        name: email_verified
+        required: true
+        schema:
+          type: string
+      - description: Password
+        in: body
+        name: password
+        required: true
+        schema:
+          type: string
+      - description: First Name
+        in: body
+        name: first_name
+        schema:
+          type: string
+      - description: Last Name
+        in: body
+        name: last_name
+        schema:
+          type: string
+      - description: Card ID
+        in: body
+        name: card_id
+        schema:
+          type: string
+      - description: Cert ID
+        in: body
+        name: cert_id
+        schema:
+          type: string
+      - description: Profile File Path
+        in: body
+        name: profile_file_path
+        schema:
+          type: string
+      - description: Role
+        in: body
+        name: role
+        schema:
+          type: string
+      - description: Gender
+        in: body
+        name: gender
+        schema:
+          type: string
+      - description: Country
+        in: body
+        name: country
+        schema:
+          type: string
+      - description: State
+        in: body
+        name: state
+        schema:
+          type: string
+      - description: City
+        in: body
+        name: city
+        schema:
+          type: string
+      - description: Street Address
+        in: body
+        name: street_address
+        schema:
+          type: string
+      - description: Detail Address
+        in: body
+        name: detail_address
+        schema:
+          type: string
+      - description: Post Code
+        in: body
+        name: post_code
+        schema:
+          type: string
+      - description: Birthday
+        in: body
+        name: birthday
+        schema:
+          type: string
+      - description: Birth Place
+        in: body
+        name: birth_place
+        schema:
+          type: string
+      - description: Status
+        in: body
+        name: status
+        schema:
+          type: string
+      - description: KYC Code
+        in: body
+        name: kyc_code
+        schema:
+          type: string
+      - description: Type
+        in: body
+        name: type
+        schema:
+          type: string
+      - description: Company ID
+        in: body
+        name: company_id
+        schema:
+          type: string
+      - description: Creator ID
+        in: body
+        name: creator_id
+        schema:
+          type: string
+      - description: Created Time (2006-01-02T15:04:05.000Z)
+        in: body
+        name: created_time
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.User'
+        "400":
+          description: Incorrect arguments.
+          schema:
+            $ref: '#/definitions/common.Response'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/common.Response'
+      summary: Update User
+      tags:
+      - user
   /wallet:
     post:
       consumes:
