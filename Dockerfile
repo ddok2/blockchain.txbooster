@@ -1,4 +1,4 @@
-FROM golang:1.14-alpine
+FROM golang:1.16-alpine
 
 MAINTAINER Sungyub NA <syna@nuritelecom.com>
 WORKDIR /go/src/blockchain.txbooster
