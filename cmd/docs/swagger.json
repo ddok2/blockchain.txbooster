@@ -313,7 +313,7 @@
                 }
             }
         },
-        "/issuecoin": {
+        "/issue": {
             "post": {
                 "description": "Issue Coin",
                 "consumes": [
@@ -2125,7 +2125,7 @@
                 "tags": [
                     "wallet"
                 ],
-                "summary": "Register Wallet",
+                "summary": "Create Wallet",
                 "parameters": [
                     {
                         "description": "Wallet ID",

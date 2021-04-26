@@ -1,4 +1,4 @@
-name: "nuri-txbooster-network"
+name: "nuriflex-network"
 version: 1.0.0
 client:
   organization: NuriOrg
@@ -15,14 +15,14 @@ client:
      softVerify: true
      level: 256
   tlsCerts:
-    systemCertPool: false
+    systemCertPool: true
     client:
-      keyfile:
-      certfile:
+      keyfile: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.nuriflex.com/users/User1@nuriorg.nuriflex.com/tls/client.key
+      certfile: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.nuriflex.com/users/User1@nuriorg.nuriflex.com/tls/client.crt
 channels:
-  exchange-channel:
+  nuriflex-channel:
     peers:
-      peer0.nuriorg.exchange.com:
+      peer0.nuriorg.nuriflex.com:
         endorsingPeer: true
         chaincodeQuery: true
         ledgerQuery: true
@@ -39,89 +39,89 @@ channels:
 organizations:
   NuriOrg:
     mspid: NuriOrgMSP
-    cryptoPath: peerOrganizations/nuriorg.exchange.com/users/{userName}@nuriorg.exchange.com/msp
+    cryptoPath: peerOrganizations/nuriorg.nuriflex.com/users/{userName}@nuriorg.nuriflex.com/msp
     peers:
-      - peer0.nuriorg.exchange.com
+      - peer0.nuriorg.nuriflex.com
     certificateAuthorities:
-      - ca.nuriorg.exchange.com
+      - ca.nuriorg.nuriflex.com
 orderers:
-  orderer0.exchange.com:
-    url: orderer0.exchange.com:7050
+  orderer0.nuriflex.com:
+    url: orderer0.nuriflex.com:7050
     grpcOptions:
-      ssl-target-name-override: orderer0.exchange.com
+      ssl-target-name-override: orderer0.nuriflex.com
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
       fail-fast: false
       allow-insecure: false
     tlsCACerts:
-      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
-  orderer1.exchange.com:
-    url: orderer1.exchange.com:8050
+      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/nuriflex.com/tlsca/tlsca.nuriflex.com-cert.pem
+  orderer1.nuriflex.com:
+    url: orderer1.nuriflex.com:8050
     grpcOptions:
-      ssl-target-name-override: orderer1.exchange.com
+      ssl-target-name-override: orderer1.nuriflex.com
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
       fail-fast: false
       allow-insecure: false
     tlsCACerts:
-      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
-  orderer2.exchange.com:
-    url: orderer2.exchange.com:9050
+      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/nuriflex.com/tlsca/tlsca.nuriflex.com-cert.pem
+  orderer2.nuriflex.com:
+    url: orderer2.nuriflex.com:9050
     grpcOptions:
-      ssl-target-name-override: orderer2.exchange.com
+      ssl-target-name-override: orderer2.nuriflex.com
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
       fail-fast: false
       allow-insecure: false
     tlsCACerts:
-      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
-  orderer3.exchange.com:
-    url: orderer3.exchange.com:10050
+      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/nuriflex.com/tlsca/tlsca.nuriflex.com-cert.pem
+  orderer3.nuriflex.com:
+    url: orderer3.nuriflex.com:10050
     grpcOptions:
-      ssl-target-name-override: orderer3.exchange.com
+      ssl-target-name-override: orderer3.nuriflex.com
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
       fail-fast: false
       allow-insecure: false
     tlsCACerts:
-      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/exchange.com/tlsca/tlsca.exchange.com-cert.pem
+      path: ${CRYPTOCONFIG_FIXTURE_PATH}/ordererOrganizations/nuriflex.com/tlsca/tlsca.nuriflex.com-cert.pem
 peers:
-  peer0.nuriorg.exchange.com:
-    url: peer0.nuriorg.exchange.com:7051
-    eventUrl: peer0.nuriorg.exchange.com:7053
+  peer0.nuriorg.nuriflex.com:
+    url: peer0.nuriorg.nuriflex.com:7051
+    eventUrl: peer0.nuriorg.nuriflex.com:7053
     grpcOptions:
-      ssl-target-name-override: peer0.nuriorg.exchange.com
+      ssl-target-name-override: peer0.nuriorg.nuriflex.com
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
       fail-fast: false
       allow-insecure: false
     tlsCACerts:
-      path: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.exchange.com/tlsca/tlsca.nuriorg.exchange.com-cert.pem
-  peer1.nuriorg.exchange.com:
-    url: peer1.nuriorg.exchange.com:8051
-    eventUrl: peer1.nuriorg.exchange.com:8053
+      path: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.nuriflex.com/tlsca/tlsca.nuriorg.nuriflex.com-cert.pem
+  peer1.nuriorg.nuriflex.com:
+    url: peer1.nuriorg.nuriflex.com:8051
+    eventUrl: peer1.nuriorg.nuriflex.com:8053
     grpcOptions:
-      ssl-target-name-override: peer1.nuriorg.exchange.com
+      ssl-target-name-override: peer1.nuriorg.nuriflex.com
       keep-alive-time: 0s
       keep-alive-timeout: 20s
       keep-alive-permit: false
       fail-fast: false
       allow-insecure: false
     tlsCACerts:
-      path: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.exchange.com/tlsca/tlsca.nuriorg.exchange.com-cert.pem
+      path: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.nuriflex.com/tlsca/tlsca.nuriorg.nuriflex.com-cert.pem
 certificateAuthorities:
-  ca.nuriorg.exchange.com:
-    url: http://localhost:17054
+  ca.nuriorg.nuriflex.com:
+    url: https://ca.nuriorg.nuriflex.com:17054
     httpOptions:
       verify: false
     registrar:
       enrollId: admin
       enrollSecret: adminpw
-    caName: ca.nuriorg.exchange.com
+    caName: ca.nuriorg.nuriflex.com
     tlsCACerts:
-      path: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.exchange.com/ca/ca.nuriorg.exchange.com-cert.pem
+      path: ${CRYPTOCONFIG_FIXTURE_PATH}/peerOrganizations/nuriorg.nuriflex.com/ca/ca.nuriorg.nuriflex.com-cert.pem

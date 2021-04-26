@@ -2,7 +2,7 @@
 
 TxBooster is a software component designed to improve the performance of a blockchain network, e.g. Hyperledger Fabric, in terms of transaction throughput.
 
-The current version of TxBooster is compatible with Hyperledger Fabric v1.4.x
+The current version of TxBooster is compatible with Hyperledger Fabric v2.2.x
 
 ## Getting Started
 
@@ -11,22 +11,30 @@ The current version of TxBooster is compatible with Hyperledger Fabric v1.4.x
 - Go (1.14.0 or greater)
 - Docker (17.06.2-ce or greater)
 - Docker-compose (1.14.0 or greater)
-
+- Hyperledger Fabric (2.2 or greater)
 
 ### Building TxBooster
 
 TxBooster supports go module for dependency management. 
 To build the executable, please simply execute `go build`.
 
-```
+```bash
 $ GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build cmd/main.go
 ```
 
 
-## Running TxBooster
-### Docker-compose Up
+## Running TxBooster on Docker Swarm
+### Docker build
 ```bash
-$ docker-compose -f docker-compose.yaml up -d
+$ docker build -t txbooster . --no-cache
+```
+
+### Docker Swarm Deploy
+```bash
+$ docker stack deploy ${DOCKER_SWARM_STACK} -c ${PATH_DOCKER_COMPOSE}
+
+### example
+$ docker stack deploy nuriflex -c docker-comopse.yaml
 ```
 
 ## Under the hood

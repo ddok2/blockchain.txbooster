@@ -8,18 +8,15 @@
 package main
 
 import (
-	"bytes"
 	"os"
 	"runtime"
-	"strconv"
 
 	"blockchain.txbooster/blockchain"
 	"blockchain.txbooster/cmd/common"
-	"blockchain.txbooster/cmd/server"
-	"blockchain.txbooster/db"
+	"blockchain.txbooster/cmd/server/routes"
 	"blockchain.txbooster/queue"
 	"blockchain.txbooster/utils"
-	_ "github.com/dimiro1/banner/autoload"
+
 	"github.com/joho/godotenv"
 	"go.uber.org/zap"
 )
@@ -29,18 +26,7 @@ var (
 	eventListener *utils.EventListener
 	queueList     *queue.QueueList
 	config        *common.Config
-	Active        bool
-	MongoDB       *db.MongoDB
 )
-
-func getGID() uint64 {
-	b := make([]byte, 64)
-	b = b[:runtime.Stack(b, false)]
-	b = bytes.TrimPrefix(b, []byte("goroutine "))
-	b = b[:bytes.IndexByte(b, ' ')]
-	n, _ := strconv.ParseUint(string(b), 10, 64)
-	return n
-}
 
 func initialize() error {
 	logger = utils.NewLogger()
@@ -57,15 +43,11 @@ func initialize() error {
 	// common.InitializeQueueList(queueList, config)
 	queueList = queue.InitializeQueueList(config)
 
-	Active = true
-
 	return nil
 }
 
 func run() (*blockchain.FabricSetup, error) {
-
 	fSetup := blockchain.FabricSetup{
-
 		OrdererID:       config.Fabric.OrdererID,
 		ChannelID:       config.Fabric.ChannelID,
 		ChannelConfig:   config.Fabric.ChannelConfig,
@@ -78,45 +60,30 @@ func run() (*blockchain.FabricSetup, error) {
 		UserName:        config.Fabric.UserName,
 	}
 
-	err := fSetup.Initialize(false)
+	err := fSetup.Initialize()
 	if err != nil {
-		logger.Error("Unable to initialize the Fabric SDK: %+v\n", zap.Error(err))
+		logger.Error("Unable to initialize the Fabric SDK: %+v", zap.Error(err))
 		return nil, err
 	}
 
 	// defer fSetup.CloseSDK()
-
-	if config.Fabric.ChainCodeInstall {
-		err = fSetup.InstallAndInstantiateCC()
-		if err != nil {
-			logger.Error("Unable to install and instantiate the chaincode: %v\n", zap.Error(err))
-			return nil, err
-		}
-	}
-
 	err = fSetup.CreateClient()
 	if err != nil {
 		logger.Error("CreateClient error: %v\n", zap.Error(err))
 	}
 
-	router := server.SetupRouter(&fSetup, queueList, config)
+	router := routes.NewRouter(&fSetup, queueList, config)
 
 	go func() {
-		if err := router.Run(":8080"); err != nil {
+		if err = router.Run(":8080"); err != nil {
 			logger.Error(err.Error())
 			return
 		}
 	}()
 
-	// consumer := queue.Consumer{}
-	// if err := consumer.Initialize(&fSetup); err != nil {
-	// 	logger.Error(err.Error())
-	// }
-	// consumer.RunConsumer()
-
 	for _, q := range queueList.Get() {
 		consumer := &queue.Consumer{}
-		if err := consumer.Initialize(
+		if err = consumer.Initialize(
 			&fSetup,
 			logger,
 			config,
@@ -131,10 +98,6 @@ func run() (*blockchain.FabricSetup, error) {
 	return &fSetup, nil
 }
 
-func finalize() {
-	// logger.Finalize()
-}
-
 // @title NURI Blockchain TxBooster REST API
 // @version 1.0
 // @description 거래소에서 발생하는 트랜젝션을 블록체인상의 분산원장에 기록하기 위하여 거래소와의 연동에 사용되는 API 제공을 목적으로 함.
@@ -145,10 +108,10 @@ func finalize() {
 // @host txbooster:8080
 // @BasePath /api/v2
 func main() {
+	var err error
 	runtime.GOMAXPROCS(runtime.NumCPU())
 
-	err := godotenv.Load()
-	if err != nil {
+	if err = godotenv.Load(); err != nil {
 		logger.Error(err.Error())
 		return
 	}
@@ -156,8 +119,6 @@ func main() {
 		logger.Error(err.Error())
 		return
 	}
-
-	defer finalize()
 
 	logger.Info("TxBooster started...")
 
