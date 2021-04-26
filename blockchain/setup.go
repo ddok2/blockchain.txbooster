@@ -2,16 +2,12 @@ package blockchain
 
 import (
 	"blockchain.txbooster/utils"
+
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/channel"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/event"
-	mspclient "github.com/hyperledger/fabric-sdk-go/pkg/client/msp"
 	"github.com/hyperledger/fabric-sdk-go/pkg/client/resmgmt"
-	"github.com/hyperledger/fabric-sdk-go/pkg/common/errors/retry"
-	"github.com/hyperledger/fabric-sdk-go/pkg/common/providers/msp"
 	"github.com/hyperledger/fabric-sdk-go/pkg/core/config"
-	packager "github.com/hyperledger/fabric-sdk-go/pkg/fab/ccpackager/gopackager"
 	"github.com/hyperledger/fabric-sdk-go/pkg/fabsdk"
-	"github.com/hyperledger/fabric-sdk-go/third_party/github.com/hyperledger/fabric/common/policydsl"
 	"github.com/pkg/errors"
 )
 
@@ -37,7 +33,7 @@ type FabricSetup struct {
 var logger = utils.NewLogger()
 
 // Initialize reads the configuration file and sets up the client, chain and event hub
-func (setup *FabricSetup) Initialize(chCreation bool) error {
+func (setup *FabricSetup) Initialize() error {
 
 	// Add parameters for the initialization
 	if setup.initialized {
@@ -47,50 +43,10 @@ func (setup *FabricSetup) Initialize(chCreation bool) error {
 	// Initialize the SDK with the configuration file
 	sdk, err := fabsdk.New(config.FromFile(setup.ConfigFile))
 	if err != nil {
-		return errors.WithMessage(err, "failed to create SDK")
+		return errors.WithMessage(err, "Failed to create new SDK")
 	}
 	setup.sdk = sdk
 	logger.Info("SDK created")
-
-	// The resource management client is responsible for managing channels (create/update channel)
-	resourceManagerClientContext := setup.sdk.Context(fabsdk.WithUser(setup.OrgAdmin), fabsdk.WithOrg(setup.OrgName))
-	if err != nil {
-		return errors.WithMessage(err, "failed to load Admin identity")
-	}
-	resMgmtClient, err := resmgmt.New(resourceManagerClientContext)
-	if err != nil {
-		return errors.WithMessage(err, "failed to create channel management client from Admin identity")
-	}
-	setup.admin = resMgmtClient
-	logger.Info("Ressource management client created")
-
-	// The MSP client allow us to retrieve user information from their identity, like its signing identity which we will need to save the channel
-	mspClient, err := mspclient.New(sdk.Context(), mspclient.WithOrg(setup.OrgName))
-	if err != nil {
-		return errors.WithMessage(err, "failed to create MSP client")
-	}
-	//adminIdentity, err := mspClient.GetSigningIdentity(setup.OrgAdmin)
-	adminIdentity, err := mspClient.GetSigningIdentity(setup.OrgAdmin)
-	if err != nil {
-		return errors.WithMessage(err, "failed to get admin signing identity")
-	}
-
-	if chCreation {
-		//_ = adminIdentity
-		req := resmgmt.SaveChannelRequest{ChannelID: setup.ChannelID, ChannelConfigPath: setup.ChannelConfig, SigningIdentities: []msp.SigningIdentity{adminIdentity}}
-		txID, err := setup.admin.SaveChannel(req, resmgmt.WithOrdererEndpoint(setup.OrdererID))
-		if err != nil || txID.TransactionID == "" {
-			return errors.WithMessage(err, "failed to save channel")
-		}
-		logger.Info("Channel created")
-		//
-		// Make admin user join the previously created channel
-		if err = setup.admin.JoinChannel(setup.ChannelID, resmgmt.WithRetry(retry.DefaultResMgmtOpts), resmgmt.WithOrdererEndpoint(setup.OrdererID)); err != nil {
-			return errors.WithMessage(err, "failed to make admin join channel")
-		}
-		logger.Info("Channel joined")
-	}
-
 	logger.Info("Initialization Successful")
 
 	setup.initialized = true
@@ -98,49 +54,19 @@ func (setup *FabricSetup) Initialize(chCreation bool) error {
 	return nil
 }
 
-func (setup *FabricSetup) InstallAndInstantiateCC() error {
-
-	// Create the chaincode package that will be sent to the peers
-	ccPkg, err := packager.NewCCPackage(setup.ChainCodePath, setup.ChainCodeGoPath)
-	if err != nil {
-		return errors.WithMessage(err, "failed to create chaincode package")
-	}
-
-	logger.Info("ccPkg created")
-
-	// Install example cc to org peers
-	installCCReq := resmgmt.InstallCCRequest{Name: setup.ChainCodeID, Path: setup.ChainCodePath, Version: "0", Package: ccPkg}
-	_, err = setup.admin.InstallCC(installCCReq, resmgmt.WithRetry(retry.DefaultResMgmtOpts))
-	if err != nil {
-		return errors.WithMessage(err, "failed to install chaincode")
-	}
-	logger.Info("Chaincode installed")
-
-	// Set up chaincode policy
-	ccPolicy := policydsl.SignedByAnyMember([]string{"Org1MSP"})
-
-	resp, err := setup.admin.InstantiateCC(setup.ChannelID,
-		resmgmt.InstantiateCCRequest{Name: setup.ChainCodeID, Path: setup.ChainCodeGoPath, Version: "0", Args: [][]byte{[]byte("init")}, Policy: ccPolicy})
-	if err != nil || resp.TransactionID == "" {
-		return errors.WithMessage(err, "failed to instantiate the chaincode")
-	}
-	logger.Info("Chaincode instantiated")
-
-	logger.Info("Chaincode Installation & Instantiation Successful")
-	return nil
-}
-
 func (setup *FabricSetup) CreateClient() error {
-	// Channel client is used to query and execute transactions
 	var err error
-	clientContext := setup.sdk.ChannelContext(setup.ChannelID, fabsdk.WithUser(setup.UserName))
+	clientContext := setup.sdk.ChannelContext(
+		setup.ChannelID,
+		fabsdk.WithUser(setup.UserName),
+		fabsdk.WithOrg(setup.OrgName),
+	)
 	setup.client, err = channel.New(clientContext)
 	if err != nil {
 		return errors.WithMessage(err, "failed to create new channel client")
 	}
 	logger.Info("Channel client created")
 
-	// Creation of the client which will enables access to our channel events
 	setup.event, err = event.New(clientContext)
 	if err != nil {
 		return errors.WithMessage(err, "failed to create new event client")
@@ -151,5 +77,7 @@ func (setup *FabricSetup) CreateClient() error {
 }
 
 func (setup *FabricSetup) CloseSDK() {
-	setup.sdk.Close()
+	if setup.sdk != nil {
+		setup.sdk.Close()
+	}
 }

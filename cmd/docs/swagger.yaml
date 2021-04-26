@@ -355,7 +355,7 @@ paths:
       summary: Order Discount Token
       tags:
       - discount
-  /issuecoin:
+  /issue:
     post:
       consumes:
       - application/json
@@ -1638,7 +1638,7 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/common.Response'
-      summary: Register Wallet
+      summary: Create Wallet
       tags:
       - wallet
 swagger: "2.0"

@@ -9,7 +9,6 @@ import (
 
 	"blockchain.txbooster/blockchain"
 	"blockchain.txbooster/cmd/common"
-	"blockchain.txbooster/db"
 	"blockchain.txbooster/model"
 	"blockchain.txbooster/utils"
 )
@@ -48,7 +47,6 @@ var (
 	logger        *utils.Logger
 	eventListener *utils.EventListener
 	config        *common.Config
-	mongoDB       *db.MongoDB
 )
 
 func getGID() uint64 {

@@ -2,10 +2,10 @@ version: '2'
 
 fabric:
   chaincodeInstall: false
-  ordererID: orderer0.exchange.com
-  channelID: exchange-channel
+  ordererID: orderer0.nuriflex.com
+  channelID: nuriflex-channel
   channelConfig: ./configs/channel.tx
-  chainCodeID: exchange
+  chainCodeID: nuriflex
   chainCodePath: chaincode
   orgAdmin: Admin
   orgName: NuriOrg
@@ -29,7 +29,7 @@ kafka:
 mongodb:
   ip: localhost
   port: 27017
-  database: exchange
+  database: nuriflex
   collection: ledger
 
 batch:

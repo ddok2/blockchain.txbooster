@@ -1,21 +1,32 @@
-version: '2'
+version: '3.4'
+
+volumes:
+  blockchain.txbooster:
 
 networks:
-  exchange:
+  nuriflex:
     external:
-      name: exchange-net
+      name: nuriflex-net
 
 services:
   txbooster:
-    build:
-      context: .
-      dockerfile: ./Dockerfile
-    container_name: txbooster
-    image: txbooster
-    ports:
-      - '8080:8080'
+    image: txbooster:latest
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "10"
+        max-size: "100m"
     volumes:
-      # - ./booster.log:/usr/local/booster/log
-      - ./logs:/go/src/blockchain.txbooster/log
+      - blockchain.txbooster:/go/src/blockchain.txbooster/log
+    deploy:
+      mode: replicated
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    ports:
+      - published: 8080
+        target: 8080
     networks:
-      - exchange
+      nuriflex:
+        aliases:
+          - txbooster
