@@ -67,9 +67,9 @@ func run() (*blockchain.FabricSetup, error) {
 	}
 
 	// defer fSetup.CloseSDK()
-	err = fSetup.CreateClient()
-	if err != nil {
+	if err = fSetup.CreateClient(); err != nil {
 		logger.Error("CreateClient error: %v\n", zap.Error(err))
+		return nil, err
 	}
 
 	router := routes.NewRouter(&fSetup, queueList, config)

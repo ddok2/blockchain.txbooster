@@ -1,8 +1,5 @@
 version: '3.4'
 
-volumes:
-  blockchain.txbooster:
-
 networks:
   nuriflex:
     external:
@@ -17,16 +14,18 @@ services:
         max-file: "10"
         max-size: "100m"
     volumes:
-      - blockchain.txbooster:/go/src/blockchain.txbooster/log
+      - ./logs:/go/src/blockchain.txbooster/log
     deploy:
       mode: replicated
       replicas: 1
       restart_policy:
         condition: on-failure
+        delay: 3s
     ports:
       - published: 8080
         target: 8080
+        mode: host
     networks:
       nuriflex:
         aliases:
-          - txbooster
+          - txbooster.nuriflex.com

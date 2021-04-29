@@ -1,5 +1,6 @@
 .idea
 log
+logs
 .env
 tmp
 main
