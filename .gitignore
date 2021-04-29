@@ -17,11 +17,8 @@
 # vendor/
 
 .env
-
 log
-logs
 *.log
-
 .idea
 
 # Build files

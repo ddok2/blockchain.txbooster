@@ -48,7 +48,9 @@ func NewRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config) 
 
 	fSetup = f
 
-	gin.SetMode(gin.ReleaseMode)
+	if os.Getenv("TXBOOSTER_MODE") == "release" {
+		gin.SetMode(gin.ReleaseMode)
+	}
 
 	logFileName := "./log/access-" + time.Now().Format("2006-01-02-150405") + ".log"
 	pip, _ := os.Create(logFileName)
@@ -75,7 +77,11 @@ func NewRouter(f *blockchain.FabricSetup, q *queue.QueueList, c *common.Config) 
 	{
 		v2 := api.Group(`/v2`)
 		{
-			v2.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+			if os.Getenv("TXBOOSTER_MODE") != "release" {
+				v2.GET("/swagger/*any",
+					ginSwagger.WrapHandler(swaggerFiles.Handler))
+			}
+
 			v2.GET("/queue/count", getQueueSize)
 
 			v2.POST("/wallet", createWallet)
